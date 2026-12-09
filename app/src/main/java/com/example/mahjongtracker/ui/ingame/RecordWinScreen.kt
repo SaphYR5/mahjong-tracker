@@ -1,18 +1,25 @@
 package com.example.mahjongtracker.ui.ingame
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -23,7 +30,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -60,6 +69,11 @@ fun RecordWinScreen(
     )
 }
 
+val OPTION_SPACING: Dp = 24.dp
+val OPTION_ROW_HEIGHT: Dp = 56.dp
+val PREVIEW_HEIGHT: Dp = 48.dp
+val OPTIONS_AREA_HEIGHT: Dp = OPTION_ROW_HEIGHT * 3 + OPTION_SPACING * 2
+
 @Composable
 fun RecordWinLayout(
     form: RecordWinForm,
@@ -72,11 +86,14 @@ fun RecordWinLayout(
     val seatName = { seat: Int -> playerNames.getOrElse(seat) { "Player ${seat + 1}" } }
 
     Column(
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(OPTION_SPACING, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier
+        modifier = modifier.windowInsetsPadding(WindowInsets.safeDrawing)
     ) {
-        Text("Record Win")
+        Text(
+            text = "Record Win",
+            style = MaterialTheme.typography.headlineMedium
+        )
         RecordValueRow("Type") {
             SelectValueDropdown(
                 options = WinType.entries,
@@ -85,37 +102,51 @@ fun RecordWinLayout(
                 onSelect = { onFormChange(form.copy(type = it)) }
             )
         }
-        if (form.type.needsWinner) {
-            RecordValueRow("Winner") {
-                SelectValueDropdown(
-                    options = seats,
-                    selected = form.winner,
-                    optionLabel = seatName,
-                    onSelect = { onFormChange(form.copy(winner = it)) }
-                )
+
+        Column(
+            verticalArrangement = Arrangement.spacedBy(OPTION_SPACING),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = OPTIONS_AREA_HEIGHT)
+        ) {
+            if (form.type.needsWinner) {
+                RecordValueRow("Winner") {
+                    SelectValueDropdown(
+                        options = seats,
+                        selected = form.winner,
+                        optionLabel = seatName,
+                        onSelect = { onFormChange(form.copy(winner = it)) }
+                    )
+                }
+            }
+            if (form.type.needsLoser) {
+                RecordValueRow("Loser") {
+                    SelectValueDropdown(
+                        options = seats,
+                        selected = form.loser,
+                        optionLabel = seatName,
+                        onSelect = { onFormChange(form.copy(loser = it)) }
+                    )
+                }
+            }
+            if (form.type.needsFaan) {
+                RecordValueRow("Faan") {
+                    SelectValueDropdown(
+                        options = ScoreCalculator.faanOptions.toList(),
+                        selected = form.faan,
+                        optionLabel = { if (it == ScoreCalculator.MAX_FAAN) "$it (Max)" else "$it" },
+                        onSelect = { onFormChange(form.copy(faan = it)) }
+                    )
+                }
             }
         }
-        if (form.type.needsLoser) {
-            RecordValueRow("Loser") {
-                SelectValueDropdown(
-                    options = seats,
-                    selected = form.loser,
-                    optionLabel = seatName,
-                    onSelect = { onFormChange(form.copy(loser = it)) }
-                )
-            }
+
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.height(PREVIEW_HEIGHT)
+        ) {
+            Text(form.preview()?.let { formatPreview(it, playerNames) } ?: "")
         }
-        if (form.type.needsFaan) {
-            RecordValueRow("Faan") {
-                SelectValueDropdown(
-                    options = ScoreCalculator.faanOptions.toList(),
-                    selected = form.faan,
-                    optionLabel = { if (it == ScoreCalculator.MAX_FAAN) "$it (Max)" else "$it" },
-                    onSelect = { onFormChange(form.copy(faan = it)) }
-                )
-            }
-        }
-        Text(form.preview()?.let { formatPreview(it, playerNames) } ?: "")
         ConfirmButton(
             enabled = form.isValid(),
             onClick = onConfirmClick,
@@ -147,7 +178,10 @@ fun RecordValueRow(
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = OPTION_ROW_HEIGHT)
+            .testTag(valueName)
     ) {
         Text(
             text = valueName,
