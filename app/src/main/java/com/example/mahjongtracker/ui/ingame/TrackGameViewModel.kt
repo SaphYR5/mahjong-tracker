@@ -1,0 +1,46 @@
+package com.example.mahjongtracker.ui.ingame
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.mahjongtracker.data.HandDao
+import com.example.mahjongtracker.data.Player
+import com.example.mahjongtracker.data.PlayerDao
+import com.example.mahjongtracker.data.ScoreTotals
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+
+data class PlayerScore(
+    val seat: Int,
+    val name: String,
+    val score: Int
+)
+
+data class TrackGameUiState(
+    val players: List<PlayerScore> = emptyList()
+)
+
+class TrackGameViewModel(
+    playerDao: PlayerDao,
+    handDao: HandDao
+) : ViewModel() {
+
+    val uiState: StateFlow<TrackGameUiState> =
+        combine(playerDao.getPlayers(), handDao.getTotals(), ::toUiState)
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = TrackGameUiState()
+            )
+}
+
+// Pairs each player with their total score, in seat order
+fun toUiState(players: List<Player>, totals: ScoreTotals): TrackGameUiState {
+    val scores = totals.asList()
+    return TrackGameUiState(
+        players = players
+            .sortedBy { it.seat }
+            .map { PlayerScore(seat = it.seat, name = it.name, score = scores[it.seat]) }
+    )
+}

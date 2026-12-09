@@ -13,26 +13,43 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mahjongtracker.R
+import com.example.mahjongtracker.ui.AppViewModelProvider
 import com.example.mahjongtracker.ui.theme.MahjongTrackerTheme
 
 @Composable
+fun TrackGameScreen(
+    onRecordClick: () -> Unit,
+    onPlayerClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: TrackGameViewModel = viewModel(factory = AppViewModelProvider.Factory)
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    TrackGameLayout(
+        players = uiState.players,
+        onRecordClick = onRecordClick,
+        onPlayerClick = onPlayerClick,
+        modifier = modifier
+    )
+}
+
+@Composable
 fun TrackGameLayout(
+    players: List<PlayerScore>,
     onRecordClick: () -> Unit,
     onPlayerClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val playerNames = remember { mutableStateListOf<String>("Player 1", "Player 2", "Player 3", "Player 4") }
-    val playerScores = remember { mutableStateListOf<Int>(0, 0, 0, 0) }
-
     Column(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -45,11 +62,12 @@ fun TrackGameLayout(
             Spacer(modifier = Modifier.weight(1f))
             SettingsButton()
         }
-        PlayerCards(
-            playerNames = playerNames,
-            playerScores = playerScores,
-            onPlayerClick = onPlayerClick
-        )
+        if (players.size == 4) {
+            PlayerCards(
+                players = players,
+                onPlayerClick = onPlayerClick
+            )
+        }
         Spacer(Modifier.size(100.dp))
         RecordButton(onClick = onRecordClick)
     }
@@ -57,8 +75,7 @@ fun TrackGameLayout(
 
 @Composable
 fun PlayerCards(
-    playerNames: List<String>,
-    playerScores: List<Int>,
+    players: List<PlayerScore>,
     onPlayerClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -70,8 +87,8 @@ fun PlayerCards(
             modifier = Modifier.align(Alignment.CenterHorizontally)
         ) {
             PlayerCard(
-                name = playerNames[0],
-                score = playerScores[0],
+                name = players[0].name,
+                score = players[0].score,
                 onPlayerClick = onPlayerClick
             )
         }
@@ -79,14 +96,14 @@ fun PlayerCards(
             modifier = Modifier.align(Alignment.CenterHorizontally)
         ) {
             PlayerCard(
-                name = playerNames[1],
-                score = playerScores[1],
+                name = players[1].name,
+                score = players[1].score,
                 onPlayerClick = onPlayerClick
             )
             Spacer(modifier = Modifier.weight(1f))
             PlayerCard(
-                name = playerNames[2],
-                score = playerScores[2],
+                name = players[2].name,
+                score = players[2].score,
                 onPlayerClick = onPlayerClick
             )
         }
@@ -94,8 +111,8 @@ fun PlayerCards(
             modifier = Modifier.align(Alignment.CenterHorizontally)
         ) {
             PlayerCard(
-                name = playerNames[3],
-                score = playerScores[3],
+                name = players[3].name,
+                score = players[3].score,
                 onPlayerClick = onPlayerClick
             )
         }
@@ -167,6 +184,7 @@ fun HomeButton(
 fun TrackGameScreenPreview() {
     MahjongTrackerTheme {
         TrackGameLayout(
+            players = List(4) { PlayerScore(seat = it, name = "Player ${it + 1}", score = 0) },
             onRecordClick = {},
             onPlayerClick = {},
             modifier = Modifier

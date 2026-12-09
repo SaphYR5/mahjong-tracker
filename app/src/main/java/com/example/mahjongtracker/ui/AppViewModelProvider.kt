@@ -1,0 +1,21 @@
+package com.example.mahjongtracker.ui
+
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory
+import androidx.lifecycle.viewmodel.CreationExtras
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.mahjongtracker.MahjongApplication
+import com.example.mahjongtracker.ui.ingame.TrackGameViewModel
+
+// Creates every ViewModel in the app
+object AppViewModelProvider {
+    val Factory = viewModelFactory {
+        initializer {
+            val container = mahjongApplication().container
+            TrackGameViewModel(container.playerDao, container.handDao)
+        }
+    }
+}
+
+fun CreationExtras.mahjongApplication(): MahjongApplication =
+    this[AndroidViewModelFactory.APPLICATION_KEY] as MahjongApplication
