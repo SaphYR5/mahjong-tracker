@@ -26,6 +26,7 @@ class ResetScoresTest {
                 players = List(4) { PlayerScore(seat = it, name = "Player ${it + 1}", score = 0) },
                 onRecordClick = {},
                 onPlayerClick = {},
+                onHistoryClick = {},
                 onResetConfirm = { resetCount++ }
             )
         }
