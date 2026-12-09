@@ -1,0 +1,58 @@
+package com.example.mahjongtracker.data
+
+import android.content.Context
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class PlayerDaoTest {
+    private lateinit var db: GameDatabase
+    private lateinit var playerDao: PlayerDao
+
+    @Before
+    fun createDb() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        db = Room.inMemoryDatabaseBuilder(context, GameDatabase::class.java)
+            .addCallback(GameDatabase.SeedPlayersCallback)
+            .allowMainThreadQueries()
+            .build()
+        playerDao = db.playerDao()
+    }
+
+    @After
+    fun closeDb() {
+        db.close()
+    }
+
+    @Test
+    fun newDatabase_hasFourDefaultPlayers() = runBlocking {
+        val names = playerDao.getPlayers().first().map { it.name }
+        assertEquals(listOf("Player 1", "Player 2", "Player 3", "Player 4"), names)
+    }
+
+    @Test
+    fun getPlayer_returnsPlayerInThatSeat() = runBlocking {
+        assertEquals("Player 3", playerDao.getPlayer(2)?.name)
+    }
+
+    @Test
+    fun getPlayer_unknownSeat_returnsNull() = runBlocking {
+        assertNull(playerDao.getPlayer(7))
+    }
+
+    @Test
+    fun updateName_changesOnlyThatPlayer() = runBlocking {
+        playerDao.updateName(1, "Sam")
+        val names = playerDao.getPlayers().first().map { it.name }
+        assertEquals(listOf("Player 1", "Sam", "Player 3", "Player 4"), names)
+    }
+}

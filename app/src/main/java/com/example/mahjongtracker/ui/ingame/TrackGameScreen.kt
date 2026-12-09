@@ -29,7 +29,7 @@ import com.example.mahjongtracker.ui.theme.MahjongTrackerTheme
 @Composable
 fun TrackGameScreen(
     onRecordClick: () -> Unit,
-    onPlayerClick: () -> Unit,
+    onPlayerClick: (seat: Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TrackGameViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
@@ -47,7 +47,7 @@ fun TrackGameScreen(
 fun TrackGameLayout(
     players: List<PlayerScore>,
     onRecordClick: () -> Unit,
-    onPlayerClick: () -> Unit,
+    onPlayerClick: (seat: Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -76,7 +76,7 @@ fun TrackGameLayout(
 @Composable
 fun PlayerCards(
     players: List<PlayerScore>,
-    onPlayerClick: () -> Unit,
+    onPlayerClick: (seat: Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -89,7 +89,7 @@ fun PlayerCards(
             PlayerCard(
                 name = players[0].name,
                 score = players[0].score,
-                onPlayerClick = onPlayerClick
+                onPlayerClick = { onPlayerClick(players[0].seat) }
             )
         }
         Row(
@@ -98,13 +98,13 @@ fun PlayerCards(
             PlayerCard(
                 name = players[1].name,
                 score = players[1].score,
-                onPlayerClick = onPlayerClick
+                onPlayerClick = { onPlayerClick(players[1].seat) }
             )
             Spacer(modifier = Modifier.weight(1f))
             PlayerCard(
                 name = players[2].name,
                 score = players[2].score,
-                onPlayerClick = onPlayerClick
+                onPlayerClick = { onPlayerClick(players[2].seat) }
             )
         }
         Row(
@@ -113,7 +113,7 @@ fun PlayerCards(
             PlayerCard(
                 name = players[3].name,
                 score = players[3].score,
-                onPlayerClick = onPlayerClick
+                onPlayerClick = { onPlayerClick(players[3].seat) }
             )
         }
     }
