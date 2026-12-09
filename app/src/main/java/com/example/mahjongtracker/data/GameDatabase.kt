@@ -26,7 +26,7 @@ abstract class GameDatabase : RoomDatabase() {
     }
 
     // Runs once, when the database file is first created, to add the 4 players
-    private object SeedPlayersCallback : Callback() {
+    internal object SeedPlayersCallback : Callback() {
         override fun onCreate(db: SupportSQLiteDatabase) {
             super.onCreate(db)
             for (seat in 0..3) {

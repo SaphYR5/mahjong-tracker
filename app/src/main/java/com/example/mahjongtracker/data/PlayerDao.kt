@@ -9,6 +9,9 @@ interface PlayerDao {
     @Query("SELECT * FROM players ORDER BY seat")
     fun getPlayers(): Flow<List<Player>>
 
+    @Query("SELECT * FROM players WHERE seat = :seat")
+    suspend fun getPlayer(seat: Int): Player?
+
     @Query("UPDATE players SET name = :name WHERE seat = :seat")
     suspend fun updateName(seat: Int, name: String)
 }
