@@ -1,17 +1,17 @@
 package com.example.mahjongtracker.data
 
 import androidx.room.Dao
-import androidx.room.Insert
 import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface PlayerDao {
-    @Insert
-    suspend fun insertAll(players: List<Player>): List<Int>
+    @Query("SELECT * FROM players ORDER BY seat")
+    fun getPlayers(): Flow<List<Player>>
 
-    @Query("UPDATE players SET name = :name WHERE playerId = :playerId")
-    suspend fun updateName(playerId: Int, name: String)
+    @Query("UPDATE players SET name = :name WHERE seat = :seat")
+    suspend fun updateName(seat: Int, name: String)
 
-    @Query("UPDATE players SET score = score + :amount WHERE playerId = :playerId")
-    suspend fun updateScore(playerId: Int, amount: Int)
+    @Query("UPDATE players SET score = score + :amount WHERE seat = :seat")
+    suspend fun updateScore(seat: Int, amount: Int)
 }
