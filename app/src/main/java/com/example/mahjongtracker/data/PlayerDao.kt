@@ -11,7 +11,4 @@ interface PlayerDao {
 
     @Query("UPDATE players SET name = :name WHERE seat = :seat")
     suspend fun updateName(seat: Int, name: String)
-
-    @Query("UPDATE players SET score = score + :amount WHERE seat = :seat")
-    suspend fun updateScore(seat: Int, amount: Int)
 }
