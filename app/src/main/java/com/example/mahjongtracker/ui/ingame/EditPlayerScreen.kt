@@ -12,20 +12,49 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.mahjongtracker.ui.AppViewModelProvider
 import com.example.mahjongtracker.ui.theme.MahjongTrackerTheme
+import kotlinx.coroutines.launch
+
+@Composable
+fun EditPlayerScreen(
+    onSaved: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: EditPlayerViewModel = viewModel(factory = AppViewModelProvider.Factory)
+) {
+    val coroutineScope = rememberCoroutineScope()
+    var saving by remember { mutableStateOf(false) } // stops a double tap saving twice
+
+    EditPlayerLayout(
+        name = viewModel.name,
+        onNameChanged = viewModel::updateName,
+        onChangeClick = {
+            if (!saving) {
+                saving = true
+                coroutineScope.launch {
+                    viewModel.save()
+                    onSaved()
+                }
+            }
+        },
+        modifier = modifier
+    )
+}
 
 @Composable
 fun EditPlayerLayout(
+    name: String,
+    onNameChanged: (String) -> Unit,
     onChangeClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var playerName by remember { mutableStateOf("Name") }
-
     Column(
         verticalArrangement = Arrangement.SpaceEvenly,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -33,10 +62,11 @@ fun EditPlayerLayout(
     ) {
         Text("Edit Player Details")
         EditNameField(
-            name = playerName,
-            onNameChanged = { playerName = it }
+            name = name,
+            onNameChanged = onNameChanged
         )
         ChangeButton(
+            enabled = isValidName(name),
             onClick = onChangeClick,
             modifier = Modifier.fillMaxWidth()
         )
@@ -52,29 +82,34 @@ fun EditNameField(
     TextField(
         value = name,
         onValueChange = onNameChanged,
+        label = { Text("Name (max $MAX_NAME_LENGTH characters)") },
+        singleLine = true,
         modifier = modifier
     )
 }
 
 @Composable
 fun ChangeButton(
+    enabled: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Button(
         onClick = onClick,
+        enabled = enabled,
         modifier = modifier
     ) {
         Text("Confirm")
     }
 }
 
-
 @Preview(showBackground = true)
 @Composable
 fun EditPlayerScreenPreview() {
     MahjongTrackerTheme {
         EditPlayerLayout(
+            name = "Player 1",
+            onNameChanged = {},
             onChangeClick = {},
             modifier = Modifier
                 .fillMaxSize()
