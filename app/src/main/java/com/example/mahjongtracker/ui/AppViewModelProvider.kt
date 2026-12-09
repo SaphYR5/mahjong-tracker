@@ -6,6 +6,7 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.mahjongtracker.MahjongApplication
+import com.example.mahjongtracker.ui.history.HistoryViewModel
 import com.example.mahjongtracker.ui.ingame.EditPlayerViewModel
 import com.example.mahjongtracker.ui.ingame.RecordWinViewModel
 import com.example.mahjongtracker.ui.ingame.TrackGameViewModel
@@ -24,6 +25,10 @@ object AppViewModelProvider {
         initializer {
             val container = mahjongApplication().container
             EditPlayerViewModel(createSavedStateHandle(), container.playerDao)
+        }
+        initializer {
+            val container = mahjongApplication().container
+            HistoryViewModel(container.playerDao, container.handDao)
         }
     }
 }
