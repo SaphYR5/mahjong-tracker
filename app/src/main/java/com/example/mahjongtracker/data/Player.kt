@@ -7,6 +7,5 @@ import androidx.room.PrimaryKey
 data class Player(
     @PrimaryKey
     val seat: Int, // 0-3, there are always exactly 4 players
-    val name: String,
-    val score: Int = 0 // Removed in hand-history, where scores come from the hands table
+    val name: String
 )
