@@ -155,7 +155,7 @@ fun RecordButton(
 ) {
     Button(
         onClick = onClick,
-        content = { Text("Record Game", fontSize = 20.sp) },
+        content = { Text("Record Win", fontSize = 20.sp) },
     )
 }
 
