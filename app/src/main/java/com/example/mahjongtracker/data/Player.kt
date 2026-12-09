@@ -1,25 +1,12 @@
 package com.example.mahjongtracker.data
 
 import androidx.room.Entity
-import androidx.room.ForeignKey
-import androidx.room.Index
 import androidx.room.PrimaryKey
 
-@Entity(
-    tableName = "players",
-    foreignKeys = [ForeignKey(
-        entity = Game::class,
-        parentColumns = ["gameId"],
-        childColumns = ["gameId"],
-        onDelete = ForeignKey.CASCADE
-    )],
-    indices = [Index("gameId")]
-)
+@Entity(tableName = "players")
 data class Player(
-    @PrimaryKey(autoGenerate = true)
-    val playerId: Int = 0,
-    val gameId: Int,
-    val seat: Int,
+    @PrimaryKey
+    val seat: Int, // 0-3, there are always exactly 4 players
     val name: String,
-    val score: Int = 0 // Maybe change to long?
+    val score: Int = 0 // Removed in hand-history, where scores come from the hands table
 )
