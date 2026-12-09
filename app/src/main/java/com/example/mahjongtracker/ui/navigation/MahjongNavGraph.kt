@@ -10,6 +10,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.example.mahjongtracker.ui.history.HistoryScreen
 import com.example.mahjongtracker.ui.ingame.EDIT_PLAYER_SEAT_ARG
 import com.example.mahjongtracker.ui.ingame.EditPlayerScreen
 import com.example.mahjongtracker.ui.ingame.RecordWinScreen
@@ -19,6 +20,7 @@ enum class MahjongScreen() {
     TrackGame,
     RecordWin,
     EditPlayer,
+    History,
 }
 
 @Composable
@@ -35,6 +37,7 @@ fun MahjongNavHost(
             TrackGameScreen(
                 onRecordClick = { navController.navigate(MahjongScreen.RecordWin.name) },
                 onPlayerClick = { seat -> navController.navigate("${MahjongScreen.EditPlayer.name}/$seat") },
+                onHistoryClick = { navController.navigate(MahjongScreen.History.name) },
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(8.dp)
@@ -54,6 +57,13 @@ fun MahjongNavHost(
         ) {
             EditPlayerScreen(
                 onSaved = { navController.popBackStack() },
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(8.dp)
+            )
+        }
+        composable(route = MahjongScreen.History.name) {
+            HistoryScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(8.dp)

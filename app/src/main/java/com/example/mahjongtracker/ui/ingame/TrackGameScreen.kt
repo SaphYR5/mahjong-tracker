@@ -34,6 +34,7 @@ import com.example.mahjongtracker.ui.theme.MahjongTrackerTheme
 fun TrackGameScreen(
     onRecordClick: () -> Unit,
     onPlayerClick: (seat: Int) -> Unit,
+    onHistoryClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TrackGameViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
@@ -43,6 +44,7 @@ fun TrackGameScreen(
         players = uiState.players,
         onRecordClick = onRecordClick,
         onPlayerClick = onPlayerClick,
+        onHistoryClick = onHistoryClick,
         onResetConfirm = viewModel::resetScores,
         modifier = modifier
     )
@@ -53,6 +55,7 @@ fun TrackGameLayout(
     players: List<PlayerScore>,
     onRecordClick: () -> Unit,
     onPlayerClick: (seat: Int) -> Unit,
+    onHistoryClick: () -> Unit,
     onResetConfirm: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -76,6 +79,9 @@ fun TrackGameLayout(
         Row(
             modifier = Modifier.padding(8.dp)
         ) {
+            TextButton(onClick = onHistoryClick) {
+                Text("History")
+            }
             Spacer(modifier = Modifier.weight(1f))
             ResetButton(onClick = { showResetDialog = true })
         }
@@ -215,6 +221,7 @@ fun TrackGameScreenPreview() {
             players = List(4) { PlayerScore(seat = it, name = "Player ${it + 1}", score = 0) },
             onRecordClick = {},
             onPlayerClick = {},
+            onHistoryClick = {},
             onResetConfirm = {},
             modifier = Modifier
                 .fillMaxSize()
