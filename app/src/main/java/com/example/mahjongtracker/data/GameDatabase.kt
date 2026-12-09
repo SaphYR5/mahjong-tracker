@@ -6,9 +6,10 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [Player::class], version = 1, exportSchema = false)
+@Database(entities = [Player::class, Hand::class], version = 1, exportSchema = false)
 abstract class GameDatabase : RoomDatabase() {
     abstract fun playerDao(): PlayerDao
+    abstract fun handDao(): HandDao
 
     companion object {
         @Volatile
@@ -30,7 +31,7 @@ abstract class GameDatabase : RoomDatabase() {
             super.onCreate(db)
             for (seat in 0..3) {
                 db.execSQL(
-                    "INSERT INTO players (seat, name, score) VALUES (?, ?, 0)",
+                    "INSERT INTO players (seat, name) VALUES (?, ?)",
                     arrayOf(seat, "Player ${seat + 1}")
                 )
             }
