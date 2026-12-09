@@ -6,9 +6,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import com.example.mahjongtracker.ui.ingame.EditPlayerLayout
+import androidx.navigation.navArgument
+import com.example.mahjongtracker.ui.ingame.EDIT_PLAYER_SEAT_ARG
+import com.example.mahjongtracker.ui.ingame.EditPlayerScreen
 import com.example.mahjongtracker.ui.ingame.RecordWinScreen
 import com.example.mahjongtracker.ui.ingame.TrackGameScreen
 
@@ -31,7 +34,7 @@ fun MahjongNavHost(
         composable(route = MahjongScreen.TrackGame.name) {
             TrackGameScreen(
                 onRecordClick = { navController.navigate(MahjongScreen.RecordWin.name) },
-                onPlayerClick = { navController.navigate(MahjongScreen.EditPlayer.name) },
+                onPlayerClick = { seat -> navController.navigate("${MahjongScreen.EditPlayer.name}/$seat") },
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(8.dp)
@@ -45,9 +48,12 @@ fun MahjongNavHost(
                     .padding(8.dp)
             )
         }
-        composable(route = MahjongScreen.EditPlayer.name) {
-            EditPlayerLayout(
-                onChangeClick = { navController.navigate(MahjongScreen.TrackGame.name) },
+        composable(
+            route = "${MahjongScreen.EditPlayer.name}/{$EDIT_PLAYER_SEAT_ARG}",
+            arguments = listOf(navArgument(EDIT_PLAYER_SEAT_ARG) { type = NavType.IntType })
+        ) {
+            EditPlayerScreen(
+                onSaved = { navController.popBackStack() },
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(8.dp)
