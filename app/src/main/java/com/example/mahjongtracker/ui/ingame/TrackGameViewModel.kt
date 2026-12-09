@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 data class PlayerScore(
     val seat: Int,
@@ -23,7 +24,7 @@ data class TrackGameUiState(
 
 class TrackGameViewModel(
     playerDao: PlayerDao,
-    handDao: HandDao
+    private val handDao: HandDao
 ) : ViewModel() {
 
     val uiState: StateFlow<TrackGameUiState> =
@@ -33,9 +34,15 @@ class TrackGameViewModel(
                 started = SharingStarted.WhileSubscribed(5_000),
                 initialValue = TrackGameUiState()
             )
+
+    fun resetScores() {
+        viewModelScope.launch {
+            handDao.deleteAll()
+        }
+    }
 }
 
-// Pairs each player with their total score, in seat order
+// Pairs each player with their total score
 fun toUiState(players: List<Player>, totals: ScoreTotals): TrackGameUiState {
     val scores = totals.asList()
     return TrackGameUiState(
