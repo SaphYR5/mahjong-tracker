@@ -24,8 +24,8 @@ interface HandDao {
     )
     fun getTotals(): Flow<ScoreTotals>
 
-    @Query("DELETE FROM hands WHERE handId = (SELECT MAX(handId) FROM hands)")
-    suspend fun deleteLast()
+    @Query("DELETE FROM hands WHERE handId = :handId")
+    suspend fun deleteHand(handId: Int)
 
     @Query("DELETE FROM hands")
     suspend fun deleteAll()
