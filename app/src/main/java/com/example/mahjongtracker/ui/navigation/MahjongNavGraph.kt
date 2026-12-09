@@ -9,7 +9,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.example.mahjongtracker.ui.ingame.EditPlayerLayout
-import com.example.mahjongtracker.ui.ingame.RecordWinLayout
+import com.example.mahjongtracker.ui.ingame.RecordWinScreen
 import com.example.mahjongtracker.ui.ingame.TrackGameScreen
 
 enum class MahjongScreen() {
@@ -38,8 +38,8 @@ fun MahjongNavHost(
             )
         }
         composable(route = MahjongScreen.RecordWin.name) {
-            RecordWinLayout(
-                onConfirmClick = { navController.navigate(MahjongScreen.TrackGame.name) },
+            RecordWinScreen(
+                onSaved = { navController.popBackStack() },
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(8.dp)
