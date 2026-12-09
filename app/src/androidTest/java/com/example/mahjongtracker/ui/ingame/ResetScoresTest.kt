@@ -1,0 +1,55 @@
+package com.example.mahjongtracker.ui.ingame
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class ResetScoresTest {
+
+    @get:Rule
+    val composeTestRule = createComposeRule()
+
+    private var resetCount = 0
+
+    @Before
+    fun showScorePage() {
+        composeTestRule.setContent {
+            TrackGameLayout(
+                players = List(4) { PlayerScore(seat = it, name = "Player ${it + 1}", score = 0) },
+                onRecordClick = {},
+                onPlayerClick = {},
+                onResetConfirm = { resetCount++ }
+            )
+        }
+    }
+
+    @Test
+    fun resetButton_opensConfirmDialog() {
+        composeTestRule.onNodeWithText("Reset Scores").performClick()
+        composeTestRule.onNodeWithText("Reset all scores to 0?").assertIsDisplayed()
+    }
+
+    @Test
+    fun confirmingDialog_resetsOnce() {
+        composeTestRule.onNodeWithText("Reset Scores").performClick()
+        composeTestRule.onNodeWithText("Reset").performClick()
+        assertEquals(1, resetCount)
+        composeTestRule.onNodeWithText("Reset all scores to 0?").assertDoesNotExist()
+    }
+
+    @Test
+    fun cancellingDialog_doesNotReset() {
+        composeTestRule.onNodeWithText("Reset Scores").performClick()
+        composeTestRule.onNodeWithText("Cancel").performClick()
+        assertEquals(0, resetCount)
+        composeTestRule.onNodeWithText("Reset all scores to 0?").assertDoesNotExist()
+    }
+}

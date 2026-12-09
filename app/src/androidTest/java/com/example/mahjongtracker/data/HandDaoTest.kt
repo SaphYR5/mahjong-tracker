@@ -26,6 +26,7 @@ class HandDaoTest {
     fun createDb() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         db = Room.inMemoryDatabaseBuilder(context, GameDatabase::class.java)
+            .addCallback(GameDatabase.SeedPlayersCallback)
             .allowMainThreadQueries()
             .build()
         handDao = db.handDao()
@@ -73,5 +74,14 @@ class HandDaoTest {
         handDao.deleteAll()
         assertTrue(handDao.getHands().first().isEmpty())
         assertEquals(listOf(0, 0, 0, 0), handDao.getTotals().first().asList())
+    }
+
+    @Test
+    fun deleteAll_keepsPlayers() = runBlocking {
+        db.playerDao().updateName(0, "Sam")
+        handDao.insert(throwHand)
+        handDao.deleteAll()
+        val names = db.playerDao().getPlayers().first().map { it.name }
+        assertEquals(listOf("Sam", "Player 2", "Player 3", "Player 4"), names)
     }
 }
