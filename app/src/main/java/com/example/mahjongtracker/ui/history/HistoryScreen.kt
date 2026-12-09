@@ -135,8 +135,8 @@ fun HistoryScreenPreview() {
     MahjongTrackerTheme {
         HistoryLayout(
             hands = listOf(
-                HandItem(2, 2, "Self-draw: Player 2, 10 faan", "Player 1 -128, Player 2 +384, Player 3 -128, Player 4 -128"),
-                HandItem(1, 1, "Throw: Player 1 won off Player 3, 5 faan", "Player 1 +48, Player 3 -48")
+                HandItem(2, 2, "Player 2 self drew 10 faan", "Player 1 -128, Player 2 +384, Player 3 -128, Player 4 -128"),
+                HandItem(1, 1, "Player 1 won 5 faan from Player 3", "Player 1 +48, Player 3 -48")
             ),
             onDeleteConfirm = {},
             modifier = Modifier

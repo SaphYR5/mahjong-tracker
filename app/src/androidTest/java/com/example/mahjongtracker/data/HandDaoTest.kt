@@ -44,8 +44,8 @@ class HandDaoTest {
 
     @Test
     fun totals_sumAllHands() = runBlocking {
-        handDao.insert(throwHand) // +16 / -16
-        handDao.insert(selfDrawHand) // others -128, seat 2 +384
+        handDao.insert(throwHand)
+        handDao.insert(selfDrawHand)
         assertEquals(listOf(-112, -144, 384, -128), handDao.getTotals().first().asList())
     }
 
@@ -58,13 +58,21 @@ class HandDaoTest {
     }
 
     @Test
-    fun deleteLast_removesOnlyNewestHand() = runBlocking {
-        handDao.insert(throwHand)
+    fun deleteHand_removesOnlyThatHand() = runBlocking {
+        val throwId = handDao.insert(throwHand).toInt()
         handDao.insert(selfDrawHand)
-        handDao.deleteLast()
+        handDao.deleteHand(throwId)
         val hands = handDao.getHands().first()
         assertEquals(1, hands.size)
-        assertEquals(WinType.THROW, hands[0].type)
+        assertEquals(WinType.SELF_DRAW, hands[0].type)
+    }
+
+    @Test
+    fun deleteHand_updatesTotals() = runBlocking {
+        val throwId = handDao.insert(throwHand).toInt()
+        handDao.insert(selfDrawHand)
+        handDao.deleteHand(throwId)
+        assertEquals(listOf(-128, -128, 384, -128), handDao.getTotals().first().asList())
     }
 
     @Test
