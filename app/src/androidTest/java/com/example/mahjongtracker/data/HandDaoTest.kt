@@ -1,0 +1,77 @@
+package com.example.mahjongtracker.data
+
+import android.content.Context
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.example.mahjongtracker.scoring.WinType
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class HandDaoTest {
+    private lateinit var db: GameDatabase
+    private lateinit var handDao: HandDao
+
+    private val throwHand = Hand.record(WinType.THROW, winner = 0, loser = 1, faan = 3, timestamp = 1L)
+    private val selfDrawHand = Hand.record(WinType.SELF_DRAW, winner = 2, loser = null, faan = 10, timestamp = 2L)
+
+    @Before
+    fun createDb() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        db = Room.inMemoryDatabaseBuilder(context, GameDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+        handDao = db.handDao()
+    }
+
+    @After
+    fun closeDb() {
+        db.close()
+    }
+
+    @Test
+    fun totals_areZeroWithNoHands() = runBlocking {
+        assertEquals(listOf(0, 0, 0, 0), handDao.getTotals().first().asList())
+    }
+
+    @Test
+    fun totals_sumAllHands() = runBlocking {
+        handDao.insert(throwHand) // +16 / -16
+        handDao.insert(selfDrawHand) // others -128, seat 2 +384
+        assertEquals(listOf(-112, -144, 384, -128), handDao.getTotals().first().asList())
+    }
+
+    @Test
+    fun getHands_newestFirst() = runBlocking {
+        handDao.insert(throwHand)
+        handDao.insert(selfDrawHand)
+        val types = handDao.getHands().first().map { it.type }
+        assertEquals(listOf(WinType.SELF_DRAW, WinType.THROW), types)
+    }
+
+    @Test
+    fun deleteLast_removesOnlyNewestHand() = runBlocking {
+        handDao.insert(throwHand)
+        handDao.insert(selfDrawHand)
+        handDao.deleteLast()
+        val hands = handDao.getHands().first()
+        assertEquals(1, hands.size)
+        assertEquals(WinType.THROW, hands[0].type)
+    }
+
+    @Test
+    fun deleteAll_resetsTotalsToZero() = runBlocking {
+        handDao.insert(throwHand)
+        handDao.insert(selfDrawHand)
+        handDao.deleteAll()
+        assertTrue(handDao.getHands().first().isEmpty())
+        assertEquals(listOf(0, 0, 0, 0), handDao.getTotals().first().asList())
+    }
+}
