@@ -8,5 +8,6 @@ data class Session(
     @PrimaryKey(autoGenerate = true)
     val sessionId: Int = 0,
     val name: String,
-    val lastAccessed: Long
+    val lastAccessed: Long,
+    val prevailingWind: Wind = Wind.EAST
 )

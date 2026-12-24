@@ -13,8 +13,8 @@ interface SessionDao {
     @Query("SELECT * FROM sessions ORDER BY lastAccessed DESC, sessionId DESC")
     fun getSessions(): Flow<List<SessionWithPlayers>>
 
-    @Query("SELECT name FROM sessions WHERE sessionId = :sessionId")
-    fun getName(sessionId: Int): Flow<String>
+    @Query("SELECT * FROM sessions WHERE sessionId = :sessionId")
+    fun getSession(sessionId: Int): Flow<Session>
 
     @Insert
     suspend fun insertSession(session: Session): Long
@@ -27,6 +27,9 @@ interface SessionDao {
 
     @Query("UPDATE sessions SET lastAccessed = :lastAccessed WHERE sessionId = :sessionId")
     suspend fun updateLastAccessed(sessionId: Int, lastAccessed: Long)
+
+    @Query("UPDATE sessions SET prevailingWind = :wind WHERE sessionId = :sessionId")
+    suspend fun updatePrevailingWind(sessionId: Int, wind: Wind)
 
     @Query("DELETE FROM sessions WHERE sessionId = :sessionId")
     suspend fun deleteSessionRow(sessionId: Int)

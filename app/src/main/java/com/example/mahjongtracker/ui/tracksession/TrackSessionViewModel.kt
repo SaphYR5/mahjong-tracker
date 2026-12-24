@@ -7,7 +7,9 @@ import com.example.mahjongtracker.data.hand.HandDao
 import com.example.mahjongtracker.data.hand.ScoreTotals
 import com.example.mahjongtracker.data.player.Player
 import com.example.mahjongtracker.data.player.PlayerDao
+import com.example.mahjongtracker.data.session.Session
 import com.example.mahjongtracker.data.session.SessionDao
+import com.example.mahjongtracker.data.session.Wind
 import com.example.mahjongtracker.ui.navigation.sessionId
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +25,7 @@ data class PlayerScore(
 
 data class TrackSessionUiState(
     val sessionName: String = "",
+    val prevailingWind: Wind = Wind.EAST,
     val players: List<PlayerScore> = emptyList()
 )
 
@@ -38,7 +41,7 @@ class TrackSessionViewModel(
 
     val uiState: StateFlow<TrackSessionUiState> =
         combine(
-            sessionDao.getName(sessionId),
+            sessionDao.getSession(sessionId),
             playerDao.getPlayers(sessionId),
             handDao.getTotals(sessionId),
             ::toUiState
@@ -60,18 +63,26 @@ class TrackSessionViewModel(
         }
     }
 
+    fun updatePrevailingWind(wind: Wind) {
+        viewModelScope.launch {
+            sessionDao.updatePrevailingWind(sessionId, wind)
+        }
+    }
+
     fun resetScores() {
         viewModelScope.launch {
             handDao.deleteAll(sessionId)
+            sessionDao.updatePrevailingWind(sessionId, Wind.EAST)
         }
     }
 }
 
 // Pairs each player with their total score
-fun toUiState(sessionName: String, players: List<Player>, totals: ScoreTotals): TrackSessionUiState {
+fun toUiState(session: Session, players: List<Player>, totals: ScoreTotals): TrackSessionUiState {
     val scores = totals.asList()
     return TrackSessionUiState(
-        sessionName = sessionName,
+        sessionName = session.name,
+        prevailingWind = session.prevailingWind,
         players = players
             .sortedBy { it.seat }
             .map { PlayerScore(seat = it.seat, name = it.name, score = scores[it.seat]) }

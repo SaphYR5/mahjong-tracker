@@ -64,14 +64,14 @@ class SessionDaoTest {
     fun renameSession_changesName() = runBlocking {
         val sessionId = sessionDao.createSession("Christmas", 1L)
         sessionDao.renameSession(sessionId, "New Year")
-        assertEquals("New Year", sessionDao.getName(sessionId).first())
+        assertEquals("New Year", sessionDao.getSession(sessionId).first().name)
     }
 
     @Test
     fun renameSession_blankName_usesSessionNumber() = runBlocking {
         val sessionId = sessionDao.createSession("Christmas", 1L)
         sessionDao.renameSession(sessionId, "")
-        assertEquals("Session #1", sessionDao.getName(sessionId).first())
+        assertEquals("Session #1", sessionDao.getSession(sessionId).first().name)
     }
 
     @Test
@@ -85,5 +85,20 @@ class SessionDaoTest {
         assertTrue(db.handDao().getHands(first).first().isEmpty())
         assertEquals(4, db.playerDao().getPlayers(second).first().size)
         assertEquals(1, db.handDao().getHands(second).first().size)
+    }
+
+    @Test
+    fun createSession_startsWithEastWind() = runBlocking {
+        val sessionId = sessionDao.createSession("Christmas", 1L)
+        assertEquals(Wind.EAST, sessionDao.getSession(sessionId).first().prevailingWind)
+    }
+
+    @Test
+    fun updatePrevailingWind_changesOnlyThatSession() = runBlocking {
+        val first = sessionDao.createSession("First", 1L)
+        val second = sessionDao.createSession("Second", 2L)
+        sessionDao.updatePrevailingWind(first, Wind.WEST)
+        assertEquals(Wind.WEST, sessionDao.getSession(first).first().prevailingWind)
+        assertEquals(Wind.EAST, sessionDao.getSession(second).first().prevailingWind)
     }
 }
