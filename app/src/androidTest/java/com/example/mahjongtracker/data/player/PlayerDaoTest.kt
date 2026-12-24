@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.example.mahjongtracker.data.GameDatabase
+import com.example.mahjongtracker.data.SessionDatabase
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -16,14 +16,14 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class PlayerDaoTest {
-    private lateinit var db: GameDatabase
+    private lateinit var db: SessionDatabase
     private lateinit var playerDao: PlayerDao
 
     @Before
     fun createDb() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        db = Room.inMemoryDatabaseBuilder(context, GameDatabase::class.java)
-            .addCallback(GameDatabase.SeedPlayersCallback)
+        db = Room.inMemoryDatabaseBuilder(context, SessionDatabase::class.java)
+            .addCallback(SessionDatabase.SeedPlayersCallback)
             .allowMainThreadQueries()
             .build()
         playerDao = db.playerDao()

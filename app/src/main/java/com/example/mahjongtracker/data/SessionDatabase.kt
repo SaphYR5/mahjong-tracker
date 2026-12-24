@@ -11,17 +11,17 @@ import com.example.mahjongtracker.data.player.Player
 import com.example.mahjongtracker.data.player.PlayerDao
 
 @Database(entities = [Player::class, Hand::class], version = 1, exportSchema = false)
-abstract class GameDatabase : RoomDatabase() {
+abstract class SessionDatabase : RoomDatabase() {
     abstract fun playerDao(): PlayerDao
     abstract fun handDao(): HandDao
 
     companion object {
         @Volatile
-        private var Instance: GameDatabase? = null
+        private var Instance: SessionDatabase? = null
 
-        fun getDatabase(context: Context): GameDatabase {
+        fun getDatabase(context: Context): SessionDatabase {
             return Instance ?: synchronized(this) {
-                Room.databaseBuilder(context, GameDatabase::class.java, "game_database")
+                Room.databaseBuilder(context, SessionDatabase::class.java, "game_database")
                     .addCallback(SeedPlayersCallback)
                     .build()
                     .also { Instance = it }
