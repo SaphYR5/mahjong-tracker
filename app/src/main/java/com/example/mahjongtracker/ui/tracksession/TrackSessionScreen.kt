@@ -157,7 +157,7 @@ fun PlayerCards(
                 score = players[1].score,
                 onPlayerClick = { onPlayerClick(players[1].seat) }
             )
-            Spacer(modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.size(128.dp))
             PlayerCard(
                 name = players[2].name,
                 score = players[2].score,
