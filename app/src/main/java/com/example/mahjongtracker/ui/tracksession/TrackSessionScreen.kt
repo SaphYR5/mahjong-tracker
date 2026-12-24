@@ -196,7 +196,8 @@ fun PlayerCard(
             )
             Icon(
                 painter = painterResource(R.drawable.ic_launcher_foreground),
-                contentDescription = null
+                contentDescription = null,
+                modifier = Modifier.size(72.dp)
             )
             Text(
                 text = score.toString()
