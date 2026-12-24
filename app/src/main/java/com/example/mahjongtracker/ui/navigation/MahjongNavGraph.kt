@@ -15,9 +15,11 @@ import com.example.mahjongtracker.ui.editplayer.EDIT_PLAYER_SEAT_ARG
 import com.example.mahjongtracker.ui.editplayer.EditPlayerScreen
 import com.example.mahjongtracker.ui.history.HistoryScreen
 import com.example.mahjongtracker.ui.recordwin.RecordWinScreen
+import com.example.mahjongtracker.ui.sessions.SessionsScreen
 import com.example.mahjongtracker.ui.tracksession.TrackSessionScreen
 
 enum class MahjongScreen() {
+    Sessions,
     TrackSession,
     RecordWin,
     EditPlayer,
@@ -35,17 +37,22 @@ fun MahjongNavHost(
 ) {
     NavHost(
         navController = navController,
-        startDestination = "${MahjongScreen.TrackSession.name}/{$SESSION_ID_ARG}",
+        startDestination = MahjongScreen.Sessions.name,
         modifier = modifier
     ) {
+        composable(route = MahjongScreen.Sessions.name) {
+            SessionsScreen(
+                onSessionClick = { sessionId ->
+                    navController.navigate("${MahjongScreen.TrackSession.name}/$sessionId")
+                },
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(8.dp)
+            )
+        }
         composable(
             route = "${MahjongScreen.TrackSession.name}/{$SESSION_ID_ARG}",
-            arguments = listOf(
-                navArgument(SESSION_ID_ARG) {
-                    type = NavType.IntType
-                    defaultValue = 1
-                }
-            )
+            arguments = listOf(sessionIdArg)
         ) { entry ->
             val sessionId = entry.sessionId()
             TrackSessionScreen(
