@@ -2,11 +2,11 @@ package com.example.mahjongtracker.ui.history
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.mahjongtracker.data.Hand
-import com.example.mahjongtracker.data.HandDao
-import com.example.mahjongtracker.data.Player
-import com.example.mahjongtracker.data.PlayerDao
-import com.example.mahjongtracker.ui.ingame.formatPreview
+import com.example.mahjongtracker.data.hand.Hand
+import com.example.mahjongtracker.data.hand.HandDao
+import com.example.mahjongtracker.data.player.Player
+import com.example.mahjongtracker.data.player.PlayerDao
+import com.example.mahjongtracker.ui.common.formatPreview
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine

@@ -1,4 +1,4 @@
-package com.example.mahjongtracker.ui.ingame
+package com.example.mahjongtracker.ui.editplayer
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -6,7 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.mahjongtracker.data.PlayerDao
+import com.example.mahjongtracker.data.player.PlayerDao
 import kotlinx.coroutines.launch
 
 class EditPlayerViewModel(

@@ -1,4 +1,4 @@
-package com.example.mahjongtracker.ui.ingame
+package com.example.mahjongtracker.ui.editplayer
 
 const val MAX_NAME_LENGTH = 12
 

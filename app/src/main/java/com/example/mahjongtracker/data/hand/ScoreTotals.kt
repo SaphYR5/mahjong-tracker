@@ -1,4 +1,4 @@
-package com.example.mahjongtracker.data
+package com.example.mahjongtracker.data.hand
 
 // Each seat's total score, summed from every hand
 data class ScoreTotals(

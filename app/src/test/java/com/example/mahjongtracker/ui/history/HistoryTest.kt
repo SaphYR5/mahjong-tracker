@@ -1,7 +1,7 @@
 package com.example.mahjongtracker.ui.history
 
-import com.example.mahjongtracker.data.Hand
-import com.example.mahjongtracker.data.Player
+import com.example.mahjongtracker.data.hand.Hand
+import com.example.mahjongtracker.data.player.Player
 import com.example.mahjongtracker.scoring.WinType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

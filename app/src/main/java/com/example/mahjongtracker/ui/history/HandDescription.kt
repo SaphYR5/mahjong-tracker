@@ -1,6 +1,6 @@
 package com.example.mahjongtracker.ui.history
 
-import com.example.mahjongtracker.data.Hand
+import com.example.mahjongtracker.data.hand.Hand
 import com.example.mahjongtracker.scoring.WinType
 
 fun describeHand(hand: Hand, names: List<String>): String {

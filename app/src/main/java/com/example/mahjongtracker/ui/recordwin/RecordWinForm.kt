@@ -1,6 +1,6 @@
-package com.example.mahjongtracker.ui.ingame
+package com.example.mahjongtracker.ui.recordwin
 
-import com.example.mahjongtracker.data.Hand
+import com.example.mahjongtracker.data.hand.Hand
 import com.example.mahjongtracker.scoring.ScoreCalculator
 import com.example.mahjongtracker.scoring.WinType
 
@@ -27,12 +27,3 @@ data class RecordWinForm(
         return Hand.record(type, winner, loser, faan, timestamp)
     }
 }
-
-fun formatPreview(changes: List<Int>, names: List<String>): String =
-    changes.withIndex()
-        .filter { it.value != 0 }
-        .joinToString(", ") { (seat, change) ->
-            val name = names.getOrElse(seat) { "Player ${seat + 1}" }
-            val sign = if (change > 0) "+" else ""
-            "$name $sign$change"
-        }

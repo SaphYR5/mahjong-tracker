@@ -10,11 +10,11 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.example.mahjongtracker.ui.editplayer.EDIT_PLAYER_SEAT_ARG
+import com.example.mahjongtracker.ui.editplayer.EditPlayerScreen
 import com.example.mahjongtracker.ui.history.HistoryScreen
-import com.example.mahjongtracker.ui.ingame.EDIT_PLAYER_SEAT_ARG
-import com.example.mahjongtracker.ui.ingame.EditPlayerScreen
-import com.example.mahjongtracker.ui.ingame.RecordWinScreen
-import com.example.mahjongtracker.ui.ingame.TrackGameScreen
+import com.example.mahjongtracker.ui.recordwin.RecordWinScreen
+import com.example.mahjongtracker.ui.trackgame.TrackGameScreen
 
 enum class MahjongScreen() {
     TrackGame,

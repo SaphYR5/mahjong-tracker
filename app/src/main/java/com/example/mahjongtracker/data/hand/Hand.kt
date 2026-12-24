@@ -1,4 +1,4 @@
-package com.example.mahjongtracker.data
+package com.example.mahjongtracker.data.hand
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey

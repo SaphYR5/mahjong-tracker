@@ -1,4 +1,4 @@
-package com.example.mahjongtracker.data
+package com.example.mahjongtracker.data.hand
 
 import com.example.mahjongtracker.scoring.WinType
 import org.junit.Assert.assertEquals

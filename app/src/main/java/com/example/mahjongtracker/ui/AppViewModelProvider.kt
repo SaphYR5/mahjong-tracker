@@ -6,10 +6,10 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.mahjongtracker.MahjongApplication
+import com.example.mahjongtracker.ui.editplayer.EditPlayerViewModel
 import com.example.mahjongtracker.ui.history.HistoryViewModel
-import com.example.mahjongtracker.ui.ingame.EditPlayerViewModel
-import com.example.mahjongtracker.ui.ingame.RecordWinViewModel
-import com.example.mahjongtracker.ui.ingame.TrackGameViewModel
+import com.example.mahjongtracker.ui.recordwin.RecordWinViewModel
+import com.example.mahjongtracker.ui.trackgame.TrackGameViewModel
 
 // Creates every ViewModel in the app
 object AppViewModelProvider {
