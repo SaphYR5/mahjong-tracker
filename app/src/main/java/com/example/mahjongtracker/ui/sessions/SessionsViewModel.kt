@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 data class SessionItem(
     val sessionId: Int,
@@ -38,6 +39,18 @@ class SessionsViewModel(
 
     suspend fun createSession(name: String): Int =
         sessionDao.createSession(name.trim(), clock())
+
+    fun renameSession(sessionId: Int, name: String) {
+        viewModelScope.launch {
+            sessionDao.renameSession(sessionId, name.trim())
+        }
+    }
+
+    fun deleteSession(sessionId: Int) {
+        viewModelScope.launch {
+            sessionDao.deleteSession(sessionId)
+        }
+    }
 }
 
 fun toSessionsUiState(sessions: List<SessionWithPlayers>): SessionsUiState =
