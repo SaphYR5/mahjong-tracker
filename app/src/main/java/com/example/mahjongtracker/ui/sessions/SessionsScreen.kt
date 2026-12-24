@@ -2,6 +2,7 @@ package com.example.mahjongtracker.ui.sessions
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,10 +11,12 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,6 +54,8 @@ fun SessionsScreen(
                 onSessionClick(viewModel.createSession(name))
             }
         },
+        onRenameConfirm = viewModel::renameSession,
+        onDeleteConfirm = viewModel::deleteSession,
         modifier = modifier
     )
 }
@@ -60,9 +65,13 @@ fun SessionsLayout(
     sessions: List<SessionItem>,
     onSessionClick: (sessionId: Int) -> Unit,
     onCreateConfirm: (name: String) -> Unit,
+    onRenameConfirm: (sessionId: Int, name: String) -> Unit,
+    onDeleteConfirm: (sessionId: Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var showCreateDialog by rememberSaveable { mutableStateOf(false) }
+    var sessionToRename by rememberSaveable { mutableStateOf<Int?>(null) }
+    var sessionToDelete by rememberSaveable { mutableStateOf<Int?>(null) }
 
     if (showCreateDialog) {
         SessionNameDialog(
@@ -73,6 +82,30 @@ fun SessionsLayout(
                 onCreateConfirm(name)
             },
             onDismiss = { showCreateDialog = false }
+        )
+    }
+
+    sessions.firstOrNull { it.sessionId == sessionToRename }?.let { session ->
+        SessionNameDialog(
+            title = "Rename session",
+            confirmText = "Rename",
+            onConfirm = { name ->
+                sessionToRename = null
+                onRenameConfirm(session.sessionId, name)
+            },
+            onDismiss = { sessionToRename = null },
+            initialName = session.name
+        )
+    }
+
+    sessions.firstOrNull { it.sessionId == sessionToDelete }?.let { session ->
+        DeleteSessionDialog(
+            name = session.name,
+            onConfirm = {
+                sessionToDelete = null
+                onDeleteConfirm(session.sessionId)
+            },
+            onDismiss = { sessionToDelete = null }
         )
     }
 
@@ -95,7 +128,9 @@ fun SessionsLayout(
             items(sessions, key = { it.sessionId }) { session ->
                 SessionCard(
                     session = session,
-                    onClick = { onSessionClick(session.sessionId) }
+                    onClick = { onSessionClick(session.sessionId) },
+                    onRenameClick = { sessionToRename = session.sessionId },
+                    onDeleteClick = { sessionToDelete = session.sessionId }
                 )
             }
         }
@@ -112,21 +147,54 @@ fun SessionsLayout(
 fun SessionCard(
     session: SessionItem,
     onClick: () -> Unit,
+    onRenameClick: () -> Unit,
+    onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
         onClick = onClick,
         modifier = modifier.fillMaxWidth()
     ) {
-        Column(modifier = Modifier.padding(8.dp)) {
-            Text(
-                text = session.name,
-                style = MaterialTheme.typography.titleMedium
-            )
-            Text("Last accessed: ${session.lastAccessed}")
-            Text(session.players)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(8.dp)
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = session.name,
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Text("Last accessed: ${session.lastAccessed}")
+                Text(session.players)
+            }
+            Column {
+                TextButton(onClick = onRenameClick) {
+                    Text("R")
+                }
+                TextButton(onClick = onDeleteClick) {
+                    Text("D")
+                }
+            }
         }
     }
+}
+
+@Composable
+fun DeleteSessionDialog(
+    name: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        text = { Text("Are you sure you want to delete '$name'?") },
+        confirmButton = {
+            TextButton(onClick = onConfirm) { Text("Delete") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        }
+    )
 }
 
 @Preview(showBackground = true)
@@ -140,6 +208,8 @@ fun SessionsScreenPreview() {
             ),
             onSessionClick = {},
             onCreateConfirm = {},
+            onRenameConfirm = { _, _ -> },
+            onDeleteConfirm = {},
             modifier = Modifier
                 .fillMaxSize()
                 .padding(8.dp)

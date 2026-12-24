@@ -5,10 +5,13 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.mahjongtracker.data.SessionDatabase
+import com.example.mahjongtracker.data.hand.Hand
+import com.example.mahjongtracker.scoring.WinType
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -69,5 +72,18 @@ class SessionDaoTest {
         val sessionId = sessionDao.createSession("Christmas", 1L)
         sessionDao.renameSession(sessionId, "")
         assertEquals("Session #1", sessionDao.getName(sessionId).first())
+    }
+
+    @Test
+    fun deleteSession_removesOnlyThatSession() = runBlocking {
+        val first = sessionDao.createSession("First", 1L)
+        val second = sessionDao.createSession("Second", 2L)
+        listOf(first, second).forEach { db.handDao().insert(Hand.record(it, WinType.THROW, 0, 1, 3, 1L)) }
+        sessionDao.deleteSession(first)
+        assertEquals(listOf("Second"), names())
+        assertTrue(db.playerDao().getPlayers(first).first().isEmpty())
+        assertTrue(db.handDao().getHands(first).first().isEmpty())
+        assertEquals(4, db.playerDao().getPlayers(second).first().size)
+        assertEquals(1, db.handDao().getHands(second).first().size)
     }
 }
