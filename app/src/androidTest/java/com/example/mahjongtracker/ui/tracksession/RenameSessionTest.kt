@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.example.mahjongtracker.data.session.Wind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -27,11 +28,13 @@ class RenameSessionTest {
         composeTestRule.setContent {
             TrackSessionLayout(
                 sessionName = "Christmas",
+                prevailingWind = Wind.EAST,
                 players = List(4) { PlayerScore(seat = it, name = "Player ${it + 1}", score = 0) },
                 onRecordClick = {},
                 onPlayerClick = {},
                 onHistoryClick = {},
                 onRenameConfirm = { renamed.add(it) },
+                onWindSelect = {},
                 onResetConfirm = {}
             )
         }

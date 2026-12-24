@@ -1,6 +1,7 @@
 package com.example.mahjongtracker.ui.tracksession
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -31,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mahjongtracker.R
+import com.example.mahjongtracker.data.session.Wind
 import com.example.mahjongtracker.ui.AppViewModelProvider
 import com.example.mahjongtracker.ui.common.SessionNameDialog
 import com.example.mahjongtracker.ui.theme.MahjongTrackerTheme
@@ -47,12 +50,14 @@ fun TrackSessionScreen(
 
     TrackSessionLayout(
         sessionName = uiState.sessionName,
+        prevailingWind = uiState.prevailingWind,
         players = uiState.players,
         onRecordClick = onRecordClick,
         onPlayerClick = onPlayerClick,
         onHistoryClick = onHistoryClick,
         onRenameConfirm = viewModel::renameSession,
-        onResetConfirm = viewModel::resetScores,
+        onWindSelect = viewModel::updatePrevailingWind,
+        onResetConfirm = viewModel::resetSession,
         modifier = modifier
     )
 }
@@ -60,11 +65,13 @@ fun TrackSessionScreen(
 @Composable
 fun TrackSessionLayout(
     sessionName: String,
+    prevailingWind: Wind,
     players: List<PlayerScore>,
     onRecordClick: () -> Unit,
     onPlayerClick: (seat: Int) -> Unit,
     onHistoryClick: () -> Unit,
     onRenameConfirm: (name: String) -> Unit,
+    onWindSelect: (Wind) -> Unit,
     onResetConfirm: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -85,7 +92,7 @@ fun TrackSessionLayout(
     }
 
     if (showResetDialog) {
-        ResetScoresDialog(
+        ResetSessionDialog(
             onConfirm = {
                 showResetDialog = false
                 onResetConfirm()
@@ -121,7 +128,9 @@ fun TrackSessionLayout(
             if (players.size == 4) {
                 PlayerCards(
                     players = players,
-                    onPlayerClick = onPlayerClick
+                    prevailingWind = prevailingWind,
+                    onPlayerClick = onPlayerClick,
+                    onWindSelect = onWindSelect
                 )
             }
             Spacer(Modifier.size(24.dp))
@@ -133,7 +142,9 @@ fun TrackSessionLayout(
 @Composable
 fun PlayerCards(
     players: List<PlayerScore>,
+    prevailingWind: Wind,
     onPlayerClick: (seat: Int) -> Unit,
+    onWindSelect: (Wind) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -150,6 +161,7 @@ fun PlayerCards(
             )
         }
         Row(
+            verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.align(Alignment.CenterHorizontally)
         ) {
             PlayerCard(
@@ -157,7 +169,15 @@ fun PlayerCards(
                 score = players[1].score,
                 onPlayerClick = { onPlayerClick(players[1].seat) }
             )
-            Spacer(modifier = Modifier.size(128.dp))
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.width(128.dp)
+            ) {
+                PrevailingWind(
+                    wind = prevailingWind,
+                    onWindSelect = onWindSelect
+                )
+            }
             PlayerCard(
                 name = players[2].name,
                 score = players[2].score,
@@ -226,19 +246,19 @@ fun ResetButton(
         onClick = onClick,
         modifier = modifier
     ) {
-        Text("Reset Scores")
+        Text("Reset Session")
     }
 }
 
 @Composable
-fun ResetScoresDialog(
+fun ResetSessionDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Reset all scores to 0?") },
-        text = { Text("Every recorded hand in this session will be deleted. Player names are kept.") },
+        title = { Text("Reset session?") },
+        text = { Text("Every recorded hand in this session will be deleted.") },
         confirmButton = {
             TextButton(onClick = onConfirm) { Text("Reset") }
         },
@@ -254,11 +274,13 @@ fun TrackSessionScreenPreview() {
     MahjongTrackerTheme {
         TrackSessionLayout(
             sessionName = "Session #1",
+            prevailingWind = Wind.EAST,
             players = List(4) { PlayerScore(seat = it, name = "Player ${it + 1}", score = 0) },
             onRecordClick = {},
             onPlayerClick = {},
             onHistoryClick = {},
             onRenameConfirm = {},
+            onWindSelect = {},
             onResetConfirm = {},
             modifier = Modifier
                 .fillMaxSize()

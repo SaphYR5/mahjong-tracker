@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.example.mahjongtracker.data.session.Wind
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
@@ -12,7 +13,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
-class ResetScoresTest {
+class ResetSessionTest {
 
     @get:Rule
     val composeTestRule = createComposeRule()
@@ -20,15 +21,17 @@ class ResetScoresTest {
     private var resetCount = 0
 
     @Before
-    fun showScorePage() {
+    fun showSession() {
         composeTestRule.setContent {
             TrackSessionLayout(
                 sessionName = "Session #1",
+                prevailingWind = Wind.EAST,
                 players = List(4) { PlayerScore(seat = it, name = "Player ${it + 1}", score = 0) },
                 onRecordClick = {},
                 onPlayerClick = {},
                 onHistoryClick = {},
                 onRenameConfirm = {},
+                onWindSelect = {},
                 onResetConfirm = { resetCount++ }
             )
         }
@@ -36,23 +39,23 @@ class ResetScoresTest {
 
     @Test
     fun resetButton_opensConfirmDialog() {
-        composeTestRule.onNodeWithText("Reset Scores").performClick()
-        composeTestRule.onNodeWithText("Reset all scores to 0?").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Reset Session").performClick()
+        composeTestRule.onNodeWithText("Reset session?").assertIsDisplayed()
     }
 
     @Test
     fun confirmingDialog_resetsOnce() {
-        composeTestRule.onNodeWithText("Reset Scores").performClick()
+        composeTestRule.onNodeWithText("Reset Session").performClick()
         composeTestRule.onNodeWithText("Reset").performClick()
         assertEquals(1, resetCount)
-        composeTestRule.onNodeWithText("Reset all scores to 0?").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Reset session?").assertDoesNotExist()
     }
 
     @Test
     fun cancellingDialog_doesNotReset() {
-        composeTestRule.onNodeWithText("Reset Scores").performClick()
+        composeTestRule.onNodeWithText("Reset Session").performClick()
         composeTestRule.onNodeWithText("Cancel").performClick()
         assertEquals(0, resetCount)
-        composeTestRule.onNodeWithText("Reset all scores to 0?").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Reset session?").assertDoesNotExist()
     }
 }
