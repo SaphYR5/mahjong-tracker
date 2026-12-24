@@ -13,7 +13,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
-class ResetScoresTest {
+class ResetSessionTest {
 
     @get:Rule
     val composeTestRule = createComposeRule()
@@ -21,7 +21,7 @@ class ResetScoresTest {
     private var resetCount = 0
 
     @Before
-    fun showScorePage() {
+    fun showSession() {
         composeTestRule.setContent {
             TrackSessionLayout(
                 sessionName = "Session #1",

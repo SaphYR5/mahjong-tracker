@@ -57,7 +57,7 @@ fun TrackSessionScreen(
         onHistoryClick = onHistoryClick,
         onRenameConfirm = viewModel::renameSession,
         onWindSelect = viewModel::updatePrevailingWind,
-        onResetConfirm = viewModel::resetScores,
+        onResetConfirm = viewModel::resetSession,
         modifier = modifier
     )
 }
@@ -92,7 +92,7 @@ fun TrackSessionLayout(
     }
 
     if (showResetDialog) {
-        ResetScoresDialog(
+        ResetSessionDialog(
             onConfirm = {
                 showResetDialog = false
                 onResetConfirm()
@@ -251,7 +251,7 @@ fun ResetButton(
 }
 
 @Composable
-fun ResetScoresDialog(
+fun ResetSessionDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {

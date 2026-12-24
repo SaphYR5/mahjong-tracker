@@ -69,7 +69,7 @@ class TrackSessionViewModel(
         }
     }
 
-    fun resetScores() {
+    fun resetSession() {
         viewModelScope.launch {
             handDao.deleteAll(sessionId)
             sessionDao.updatePrevailingWind(sessionId, Wind.EAST)
