@@ -11,7 +11,7 @@ import com.example.mahjongtracker.data.player.PlayerDao
 import com.example.mahjongtracker.data.session.Session
 import com.example.mahjongtracker.data.session.SessionDao
 
-@Database(entities = [Session::class, Player::class, Hand::class], version = 2, exportSchema = false)
+@Database(entities = [Session::class, Player::class, Hand::class], version = 3, exportSchema = false)
 abstract class SessionDatabase : RoomDatabase() {
     abstract fun sessionDao(): SessionDao
     abstract fun playerDao(): PlayerDao
@@ -24,7 +24,7 @@ abstract class SessionDatabase : RoomDatabase() {
         fun getDatabase(context: Context): SessionDatabase {
             return Instance ?: synchronized(this) {
                 Room.databaseBuilder(context, SessionDatabase::class.java, "session_database")
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .build()
                     .also { Instance = it }
             }

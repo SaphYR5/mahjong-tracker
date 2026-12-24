@@ -9,7 +9,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TrackSessionViewModelTest {
-    private val session = Session(1, "Christmas", 0L, Wind.SOUTH)
+    private val session = Session(1, "Christmas", 0L, Wind.SOUTH, dealerSeat = 2)
 
     @Test
     fun toUiState_pairsEachPlayerWithTheirScore() {
@@ -17,6 +17,7 @@ class TrackSessionViewModelTest {
         val state = toUiState(session, players, ScoreTotals(16, -16, 384, -384))
         assertEquals("Christmas", state.sessionName)
         assertEquals(Wind.SOUTH, state.prevailingWind)
+        assertEquals(2, state.dealerSeat)
         assertEquals(
             listOf(
                 PlayerScore(0, "A", 16),

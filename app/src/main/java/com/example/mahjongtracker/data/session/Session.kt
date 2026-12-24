@@ -9,5 +9,6 @@ data class Session(
     val sessionId: Int = 0,
     val name: String,
     val lastAccessed: Long,
-    val prevailingWind: Wind = Wind.EAST
+    val prevailingWind: Wind = Wind.EAST,
+    val dealerSeat: Int = 0
 )
