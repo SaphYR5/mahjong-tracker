@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -23,6 +24,10 @@ enum class MahjongScreen() {
     History,
 }
 
+private val sessionIdArg = navArgument(SESSION_ID_ARG) { type = NavType.IntType }
+
+private fun NavBackStackEntry.sessionId(): Int = checkNotNull(arguments).getInt(SESSION_ID_ARG)
+
 @Composable
 fun MahjongNavHost(
     navController: NavHostController,
@@ -30,20 +35,32 @@ fun MahjongNavHost(
 ) {
     NavHost(
         navController = navController,
-        startDestination = MahjongScreen.TrackSession.name,
+        startDestination = "${MahjongScreen.TrackSession.name}/{$SESSION_ID_ARG}",
         modifier = modifier
     ) {
-        composable(route = MahjongScreen.TrackSession.name) {
+        composable(
+            route = "${MahjongScreen.TrackSession.name}/{$SESSION_ID_ARG}",
+            arguments = listOf(
+                navArgument(SESSION_ID_ARG) {
+                    type = NavType.IntType
+                    defaultValue = 1
+                }
+            )
+        ) { entry ->
+            val sessionId = entry.sessionId()
             TrackSessionScreen(
-                onRecordClick = { navController.navigate(MahjongScreen.RecordWin.name) },
-                onPlayerClick = { seat -> navController.navigate("${MahjongScreen.EditPlayer.name}/$seat") },
-                onHistoryClick = { navController.navigate(MahjongScreen.History.name) },
+                onRecordClick = { navController.navigate("${MahjongScreen.RecordWin.name}/$sessionId") },
+                onPlayerClick = { seat -> navController.navigate("${MahjongScreen.EditPlayer.name}/$sessionId/$seat") },
+                onHistoryClick = { navController.navigate("${MahjongScreen.History.name}/$sessionId") },
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(8.dp)
             )
         }
-        composable(route = MahjongScreen.RecordWin.name) {
+        composable(
+            route = "${MahjongScreen.RecordWin.name}/{$SESSION_ID_ARG}",
+            arguments = listOf(sessionIdArg)
+        ) {
             RecordWinScreen(
                 onSaved = { navController.popBackStack() },
                 modifier = Modifier
@@ -52,8 +69,11 @@ fun MahjongNavHost(
             )
         }
         composable(
-            route = "${MahjongScreen.EditPlayer.name}/{$EDIT_PLAYER_SEAT_ARG}",
-            arguments = listOf(navArgument(EDIT_PLAYER_SEAT_ARG) { type = NavType.IntType })
+            route = "${MahjongScreen.EditPlayer.name}/{$SESSION_ID_ARG}/{$EDIT_PLAYER_SEAT_ARG}",
+            arguments = listOf(
+                sessionIdArg,
+                navArgument(EDIT_PLAYER_SEAT_ARG) { type = NavType.IntType }
+            )
         ) {
             EditPlayerScreen(
                 onSaved = { navController.popBackStack() },
@@ -62,7 +82,10 @@ fun MahjongNavHost(
                     .padding(8.dp)
             )
         }
-        composable(route = MahjongScreen.History.name) {
+        composable(
+            route = "${MahjongScreen.History.name}/{$SESSION_ID_ARG}",
+            arguments = listOf(sessionIdArg)
+        ) {
             HistoryScreen(
                 modifier = Modifier
                     .fillMaxSize()

@@ -1,11 +1,14 @@
 package com.example.mahjongtracker.ui.tracksession
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.mahjongtracker.data.hand.HandDao
 import com.example.mahjongtracker.data.hand.ScoreTotals
 import com.example.mahjongtracker.data.player.Player
 import com.example.mahjongtracker.data.player.PlayerDao
+import com.example.mahjongtracker.data.session.SessionDao
+import com.example.mahjongtracker.ui.navigation.sessionId
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -23,21 +26,32 @@ data class TrackSessionUiState(
 )
 
 class TrackSessionViewModel(
+    savedStateHandle: SavedStateHandle,
+    private val sessionDao: SessionDao,
     playerDao: PlayerDao,
-    private val handDao: HandDao
+    private val handDao: HandDao,
+    private val clock: () -> Long = System::currentTimeMillis
 ) : ViewModel() {
 
+    private val sessionId = savedStateHandle.sessionId()
+
     val uiState: StateFlow<TrackSessionUiState> =
-        combine(playerDao.getPlayers(), handDao.getTotals(), ::toUiState)
+        combine(playerDao.getPlayers(sessionId), handDao.getTotals(sessionId), ::toUiState)
             .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5_000),
                 initialValue = TrackSessionUiState()
             )
 
+    init {
+        viewModelScope.launch {
+            sessionDao.updateLastAccessed(sessionId, clock())
+        }
+    }
+
     fun resetScores() {
         viewModelScope.launch {
-            handDao.deleteAll()
+            handDao.deleteAll(sessionId)
         }
     }
 }

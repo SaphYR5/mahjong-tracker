@@ -10,7 +10,7 @@ class TrackSessionViewModelTest {
 
     @Test
     fun toUiState_pairsEachPlayerWithTheirScore() {
-        val players = listOf(Player(0, "A"), Player(1, "B"), Player(2, "C"), Player(3, "D"))
+        val players = listOf(Player(1, 0, "A"), Player(1, 1, "B"), Player(1, 2, "C"), Player(1, 3, "D"))
         val state = toUiState(players, ScoreTotals(16, -16, 384, -384))
         assertEquals(
             listOf(
@@ -25,7 +25,7 @@ class TrackSessionViewModelTest {
 
     @Test
     fun toUiState_sortsPlayersBySeat() {
-        val players = listOf(Player(2, "C"), Player(0, "A"), Player(3, "D"), Player(1, "B"))
+        val players = listOf(Player(1, 2, "C"), Player(1, 0, "A"), Player(1, 3, "D"), Player(1, 1, "B"))
         val state = toUiState(players, ScoreTotals(1, 2, 3, 4))
         assertEquals(listOf(0, 1, 2, 3), state.players.map { it.seat })
         assertEquals(listOf(1, 2, 3, 4), state.players.map { it.score })

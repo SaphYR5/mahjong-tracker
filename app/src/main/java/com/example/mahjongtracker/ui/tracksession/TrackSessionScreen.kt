@@ -203,7 +203,7 @@ fun ResetScoresDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Reset all scores to 0?") },
-        text = { Text("Every recorded hand will be deleted. Player names are kept.") },
+        text = { Text("Every recorded hand in this session will be deleted. Player names are kept.") },
         confirmButton = {
             TextButton(onClick = onConfirm) { Text("Reset") }
         },

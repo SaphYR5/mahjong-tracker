@@ -64,15 +64,16 @@ class RecordWinFormTest {
 
     @Test
     fun toHand_dropsFieldsTheTypeDoesNotUse() {
-        val hand = RecordWinForm(WinType.PENALTY, winner = 0, loser = 2, faan = 9).toHand(timestamp = 5L)
+        val hand = RecordWinForm(WinType.PENALTY, winner = 0, loser = 2, faan = 9).toHand(sessionId = 1, timestamp = 5L)
         assertNull(hand.winnerSeat)
         assertNull(hand.faan)
         assertEquals(2, hand.loserSeat)
+        assertEquals(1, hand.sessionId)
         assertEquals(5L, hand.timestamp)
     }
 
     @Test(expected = IllegalStateException::class)
     fun toHand_invalidForm_throws() {
-        RecordWinForm().toHand(timestamp = 0L)
+        RecordWinForm().toHand(sessionId = 1, timestamp = 0L)
     }
 }

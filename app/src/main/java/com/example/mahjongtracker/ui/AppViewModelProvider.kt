@@ -16,11 +16,16 @@ object AppViewModelProvider {
     val Factory = viewModelFactory {
         initializer {
             val container = mahjongApplication().container
-            TrackSessionViewModel(container.playerDao, container.handDao)
+            TrackSessionViewModel(
+                createSavedStateHandle(),
+                container.sessionDao,
+                container.playerDao,
+                container.handDao
+            )
         }
         initializer {
             val container = mahjongApplication().container
-            RecordWinViewModel(container.playerDao, container.handDao)
+            RecordWinViewModel(createSavedStateHandle(), container.playerDao, container.handDao)
         }
         initializer {
             val container = mahjongApplication().container
@@ -28,7 +33,7 @@ object AppViewModelProvider {
         }
         initializer {
             val container = mahjongApplication().container
-            HistoryViewModel(container.playerDao, container.handDao)
+            HistoryViewModel(createSavedStateHandle(), container.playerDao, container.handDao)
         }
     }
 }

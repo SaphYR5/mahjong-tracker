@@ -23,10 +23,10 @@ class PlayerDaoTest {
     fun createDb() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         db = Room.inMemoryDatabaseBuilder(context, SessionDatabase::class.java)
-            .addCallback(SessionDatabase.SeedPlayersCallback)
             .allowMainThreadQueries()
             .build()
         playerDao = db.playerDao()
+        runBlocking { db.sessionDao().createSession("", 1L) }
     }
 
     @After
@@ -35,25 +35,25 @@ class PlayerDaoTest {
     }
 
     @Test
-    fun newDatabase_hasFourDefaultPlayers() = runBlocking {
-        val names = playerDao.getPlayers().first().map { it.name }
+    fun newSession_hasFourDefaultPlayers() = runBlocking {
+        val names = playerDao.getPlayers(1).first().map { it.name }
         assertEquals(listOf("Player 1", "Player 2", "Player 3", "Player 4"), names)
     }
 
     @Test
     fun getPlayer_returnsPlayerInThatSeat() = runBlocking {
-        assertEquals("Player 3", playerDao.getPlayer(2)?.name)
+        assertEquals("Player 3", playerDao.getPlayer(1, 2)?.name)
     }
 
     @Test
     fun getPlayer_unknownSeat_returnsNull() = runBlocking {
-        assertNull(playerDao.getPlayer(7))
+        assertNull(playerDao.getPlayer(1, 7))
     }
 
     @Test
     fun updateName_changesOnlyThatPlayer() = runBlocking {
-        playerDao.updateName(1, "Sam")
-        val names = playerDao.getPlayers().first().map { it.name }
+        playerDao.updateName(1, 1, "Sam")
+        val names = playerDao.getPlayers(1).first().map { it.name }
         assertEquals(listOf("Player 1", "Sam", "Player 3", "Player 4"), names)
     }
 }

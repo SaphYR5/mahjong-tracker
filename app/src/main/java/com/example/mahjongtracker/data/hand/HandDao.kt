@@ -10,8 +10,8 @@ interface HandDao {
     @Insert
     suspend fun insert(hand: Hand): Long
 
-    @Query("SELECT * FROM hands ORDER BY handId DESC")
-    fun getHands(): Flow<List<Hand>>
+    @Query("SELECT * FROM hands WHERE sessionId = :sessionId ORDER BY handId DESC")
+    fun getHands(sessionId: Int): Flow<List<Hand>>
 
     @Query(
         """
@@ -20,13 +20,14 @@ interface HandDao {
                COALESCE(SUM(change2), 0) AS seat2,
                COALESCE(SUM(change3), 0) AS seat3
         FROM hands
+        WHERE sessionId = :sessionId
         """
     )
-    fun getTotals(): Flow<ScoreTotals>
+    fun getTotals(sessionId: Int): Flow<ScoreTotals>
 
     @Query("DELETE FROM hands WHERE handId = :handId")
     suspend fun deleteHand(handId: Int)
 
-    @Query("DELETE FROM hands")
-    suspend fun deleteAll()
+    @Query("DELETE FROM hands WHERE sessionId = :sessionId")
+    suspend fun deleteAll(sessionId: Int)
 }
