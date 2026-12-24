@@ -38,16 +38,16 @@ fun HomeScreen(
             textAlign = TextAlign.Center
         )
         Button(
-            onClick = onSettingsClick,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Settings")
-        }
-        Button(
             onClick = onSessionsClick,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("Sessions")
+        }
+        Button(
+            onClick = onSettingsClick,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Settings")
         }
     }
 }
