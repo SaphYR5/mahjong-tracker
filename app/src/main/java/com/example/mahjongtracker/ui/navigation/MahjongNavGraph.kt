@@ -14,10 +14,10 @@ import com.example.mahjongtracker.ui.editplayer.EDIT_PLAYER_SEAT_ARG
 import com.example.mahjongtracker.ui.editplayer.EditPlayerScreen
 import com.example.mahjongtracker.ui.history.HistoryScreen
 import com.example.mahjongtracker.ui.recordwin.RecordWinScreen
-import com.example.mahjongtracker.ui.trackgame.TrackGameScreen
+import com.example.mahjongtracker.ui.tracksession.TrackSessionScreen
 
 enum class MahjongScreen() {
-    TrackGame,
+    TrackSession,
     RecordWin,
     EditPlayer,
     History,
@@ -30,11 +30,11 @@ fun MahjongNavHost(
 ) {
     NavHost(
         navController = navController,
-        startDestination = MahjongScreen.TrackGame.name,
+        startDestination = MahjongScreen.TrackSession.name,
         modifier = modifier
     ) {
-        composable(route = MahjongScreen.TrackGame.name) {
-            TrackGameScreen(
+        composable(route = MahjongScreen.TrackSession.name) {
+            TrackSessionScreen(
                 onRecordClick = { navController.navigate(MahjongScreen.RecordWin.name) },
                 onPlayerClick = { seat -> navController.navigate("${MahjongScreen.EditPlayer.name}/$seat") },
                 onHistoryClick = { navController.navigate(MahjongScreen.History.name) },

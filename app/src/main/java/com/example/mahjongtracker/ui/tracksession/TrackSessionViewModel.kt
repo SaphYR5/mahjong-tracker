@@ -1,4 +1,4 @@
-package com.example.mahjongtracker.ui.trackgame
+package com.example.mahjongtracker.ui.tracksession
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -18,21 +18,21 @@ data class PlayerScore(
     val score: Int
 )
 
-data class TrackGameUiState(
+data class TrackSessionUiState(
     val players: List<PlayerScore> = emptyList()
 )
 
-class TrackGameViewModel(
+class TrackSessionViewModel(
     playerDao: PlayerDao,
     private val handDao: HandDao
 ) : ViewModel() {
 
-    val uiState: StateFlow<TrackGameUiState> =
+    val uiState: StateFlow<TrackSessionUiState> =
         combine(playerDao.getPlayers(), handDao.getTotals(), ::toUiState)
             .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5_000),
-                initialValue = TrackGameUiState()
+                initialValue = TrackSessionUiState()
             )
 
     fun resetScores() {
@@ -43,9 +43,9 @@ class TrackGameViewModel(
 }
 
 // Pairs each player with their total score
-fun toUiState(players: List<Player>, totals: ScoreTotals): TrackGameUiState {
+fun toUiState(players: List<Player>, totals: ScoreTotals): TrackSessionUiState {
     val scores = totals.asList()
-    return TrackGameUiState(
+    return TrackSessionUiState(
         players = players
             .sortedBy { it.seat }
             .map { PlayerScore(seat = it.seat, name = it.name, score = scores[it.seat]) }

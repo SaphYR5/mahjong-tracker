@@ -9,14 +9,14 @@ import com.example.mahjongtracker.MahjongApplication
 import com.example.mahjongtracker.ui.editplayer.EditPlayerViewModel
 import com.example.mahjongtracker.ui.history.HistoryViewModel
 import com.example.mahjongtracker.ui.recordwin.RecordWinViewModel
-import com.example.mahjongtracker.ui.trackgame.TrackGameViewModel
+import com.example.mahjongtracker.ui.tracksession.TrackSessionViewModel
 
 // Creates every ViewModel in the app
 object AppViewModelProvider {
     val Factory = viewModelFactory {
         initializer {
             val container = mahjongApplication().container
-            TrackGameViewModel(container.playerDao, container.handDao)
+            TrackSessionViewModel(container.playerDao, container.handDao)
         }
         initializer {
             val container = mahjongApplication().container

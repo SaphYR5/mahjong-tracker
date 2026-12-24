@@ -1,4 +1,4 @@
-package com.example.mahjongtracker.ui.trackgame
+package com.example.mahjongtracker.ui.tracksession
 
 import com.example.mahjongtracker.data.hand.ScoreTotals
 import com.example.mahjongtracker.data.player.Player
@@ -6,7 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class TrackGameViewModelTest {
+class TrackSessionViewModelTest {
 
     @Test
     fun toUiState_pairsEachPlayerWithTheirScore() {

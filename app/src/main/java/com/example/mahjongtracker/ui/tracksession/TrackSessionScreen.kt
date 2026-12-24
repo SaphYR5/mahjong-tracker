@@ -1,4 +1,4 @@
-package com.example.mahjongtracker.ui.trackgame
+package com.example.mahjongtracker.ui.tracksession
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,16 +31,16 @@ import com.example.mahjongtracker.ui.AppViewModelProvider
 import com.example.mahjongtracker.ui.theme.MahjongTrackerTheme
 
 @Composable
-fun TrackGameScreen(
+fun TrackSessionScreen(
     onRecordClick: () -> Unit,
     onPlayerClick: (seat: Int) -> Unit,
     onHistoryClick: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: TrackGameViewModel = viewModel(factory = AppViewModelProvider.Factory)
+    viewModel: TrackSessionViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    TrackGameLayout(
+    TrackSessionLayout(
         players = uiState.players,
         onRecordClick = onRecordClick,
         onPlayerClick = onPlayerClick,
@@ -51,7 +51,7 @@ fun TrackGameScreen(
 }
 
 @Composable
-fun TrackGameLayout(
+fun TrackSessionLayout(
     players: List<PlayerScore>,
     onRecordClick: () -> Unit,
     onPlayerClick: (seat: Int) -> Unit,
@@ -215,9 +215,9 @@ fun ResetScoresDialog(
 
 @Preview(showBackground = true)
 @Composable
-fun TrackGameScreenPreview() {
+fun TrackSessionScreenPreview() {
     MahjongTrackerTheme {
-        TrackGameLayout(
+        TrackSessionLayout(
             players = List(4) { PlayerScore(seat = it, name = "Player ${it + 1}", score = 0) },
             onRecordClick = {},
             onPlayerClick = {},
