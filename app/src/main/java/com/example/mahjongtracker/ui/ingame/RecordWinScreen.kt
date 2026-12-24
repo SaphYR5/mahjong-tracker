@@ -39,6 +39,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mahjongtracker.scoring.ScoreCalculator
 import com.example.mahjongtracker.scoring.WinType
 import com.example.mahjongtracker.ui.AppViewModelProvider
+import com.example.mahjongtracker.ui.common.formatPreview
 import com.example.mahjongtracker.ui.theme.MahjongTrackerTheme
 import kotlinx.coroutines.launch
 

@@ -6,7 +6,7 @@ import com.example.mahjongtracker.data.hand.Hand
 import com.example.mahjongtracker.data.hand.HandDao
 import com.example.mahjongtracker.data.player.Player
 import com.example.mahjongtracker.data.player.PlayerDao
-import com.example.mahjongtracker.ui.ingame.formatPreview
+import com.example.mahjongtracker.ui.common.formatPreview
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine

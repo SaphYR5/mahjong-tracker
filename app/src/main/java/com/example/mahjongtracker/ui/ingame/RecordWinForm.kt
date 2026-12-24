@@ -27,12 +27,3 @@ data class RecordWinForm(
         return Hand.record(type, winner, loser, faan, timestamp)
     }
 }
-
-fun formatPreview(changes: List<Int>, names: List<String>): String =
-    changes.withIndex()
-        .filter { it.value != 0 }
-        .joinToString(", ") { (seat, change) ->
-            val name = names.getOrElse(seat) { "Player ${seat + 1}" }
-            val sign = if (change > 0) "+" else ""
-            "$name $sign$change"
-        }
