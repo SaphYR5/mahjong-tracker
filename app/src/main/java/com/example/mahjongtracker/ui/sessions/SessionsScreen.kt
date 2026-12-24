@@ -10,13 +10,10 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,11 +28,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mahjongtracker.ui.AppViewModelProvider
+import com.example.mahjongtracker.ui.common.SessionNameDialog
 import com.example.mahjongtracker.ui.theme.MahjongTrackerTheme
 import kotlinx.coroutines.launch
 
 const val SESSIONS_LIST_TAG = "sessionsList"
-const val MAX_SESSION_NAME_LENGTH = 20
 
 @Composable
 fun SessionsScreen(
@@ -68,7 +65,9 @@ fun SessionsLayout(
     var showCreateDialog by rememberSaveable { mutableStateOf(false) }
 
     if (showCreateDialog) {
-        CreateSessionDialog(
+        SessionNameDialog(
+            title = "New session",
+            confirmText = "Create",
             onConfirm = { name ->
                 showCreateDialog = false
                 onCreateConfirm(name)
@@ -128,33 +127,6 @@ fun SessionCard(
             Text(session.players)
         }
     }
-}
-
-@Composable
-fun CreateSessionDialog(
-    onConfirm: (name: String) -> Unit,
-    onDismiss: () -> Unit
-) {
-    var name by rememberSaveable { mutableStateOf("") }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("New session") },
-        text = {
-            TextField(
-                value = name,
-                onValueChange = { name = it.take(MAX_SESSION_NAME_LENGTH) },
-                label = { Text("Name (optional)") },
-                singleLine = true
-            )
-        },
-        confirmButton = {
-            TextButton(onClick = { onConfirm(name) }) { Text("Create") }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
-        }
-    )
 }
 
 @Preview(showBackground = true)
