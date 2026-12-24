@@ -26,12 +26,14 @@ class ResetSessionTest {
             TrackSessionLayout(
                 sessionName = "Session #1",
                 prevailingWind = Wind.EAST,
+                dealerSeat = 0,
                 players = List(4) { PlayerScore(seat = it, name = "Player ${it + 1}", score = 0) },
                 onRecordClick = {},
                 onPlayerClick = {},
                 onHistoryClick = {},
                 onRenameConfirm = {},
                 onWindSelect = {},
+                onDealerSelect = {},
                 onResetConfirm = { resetCount++ }
             )
         }

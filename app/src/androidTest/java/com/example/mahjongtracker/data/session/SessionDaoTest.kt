@@ -101,4 +101,19 @@ class SessionDaoTest {
         assertEquals(Wind.WEST, sessionDao.getSession(first).first().prevailingWind)
         assertEquals(Wind.EAST, sessionDao.getSession(second).first().prevailingWind)
     }
+
+    @Test
+    fun createSession_startsWithPlayer1AsDealer() = runBlocking {
+        val sessionId = sessionDao.createSession("Christmas", 1L)
+        assertEquals(0, sessionDao.getSession(sessionId).first().dealerSeat)
+    }
+
+    @Test
+    fun updateDealer_changesOnlyThatSession() = runBlocking {
+        val first = sessionDao.createSession("First", 1L)
+        val second = sessionDao.createSession("Second", 2L)
+        sessionDao.updateDealer(first, 3)
+        assertEquals(3, sessionDao.getSession(first).first().dealerSeat)
+        assertEquals(0, sessionDao.getSession(second).first().dealerSeat)
+    }
 }

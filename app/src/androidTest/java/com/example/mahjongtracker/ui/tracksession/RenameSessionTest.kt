@@ -29,12 +29,14 @@ class RenameSessionTest {
             TrackSessionLayout(
                 sessionName = "Christmas",
                 prevailingWind = Wind.EAST,
+                dealerSeat = 0,
                 players = List(4) { PlayerScore(seat = it, name = "Player ${it + 1}", score = 0) },
                 onRecordClick = {},
                 onPlayerClick = {},
                 onHistoryClick = {},
                 onRenameConfirm = { renamed.add(it) },
                 onWindSelect = {},
+                onDealerSelect = {},
                 onResetConfirm = {}
             )
         }

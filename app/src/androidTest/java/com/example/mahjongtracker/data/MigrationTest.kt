@@ -46,14 +46,15 @@ class MigrationTest {
     }
 
     @Test
-    fun migrate1To2_keepsSessionWithEastWind() = runBlocking {
+    fun migrate1To3_keepsSessionWithDefaults() = runBlocking {
         createVersion1()
         val db = Room.databaseBuilder(context, SessionDatabase::class.java, dbName)
-            .addMigrations(MIGRATION_1_2)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
             .build()
         val session = db.sessionDao().getSession(1).first()
         assertEquals("Christmas", session.name)
         assertEquals(Wind.EAST, session.prevailingWind)
+        assertEquals(0, session.dealerSeat)
         db.close()
     }
 }

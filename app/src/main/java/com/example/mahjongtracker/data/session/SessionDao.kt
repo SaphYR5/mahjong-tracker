@@ -31,6 +31,9 @@ interface SessionDao {
     @Query("UPDATE sessions SET prevailingWind = :wind WHERE sessionId = :sessionId")
     suspend fun updatePrevailingWind(sessionId: Int, wind: Wind)
 
+    @Query("UPDATE sessions SET dealerSeat = :seat WHERE sessionId = :sessionId")
+    suspend fun updateDealer(sessionId: Int, seat: Int)
+
     @Query("DELETE FROM sessions WHERE sessionId = :sessionId")
     suspend fun deleteSessionRow(sessionId: Int)
 

@@ -26,6 +26,7 @@ data class PlayerScore(
 data class TrackSessionUiState(
     val sessionName: String = "",
     val prevailingWind: Wind = Wind.EAST,
+    val dealerSeat: Int = 0,
     val players: List<PlayerScore> = emptyList()
 )
 
@@ -69,10 +70,17 @@ class TrackSessionViewModel(
         }
     }
 
+    fun updateDealer(seat: Int) {
+        viewModelScope.launch {
+            sessionDao.updateDealer(sessionId, seat)
+        }
+    }
+
     fun resetSession() {
         viewModelScope.launch {
             handDao.deleteAll(sessionId)
             sessionDao.updatePrevailingWind(sessionId, Wind.EAST)
+            sessionDao.updateDealer(sessionId, 0)
         }
     }
 }
@@ -83,6 +91,7 @@ fun toUiState(session: Session, players: List<Player>, totals: ScoreTotals): Tra
     return TrackSessionUiState(
         sessionName = session.name,
         prevailingWind = session.prevailingWind,
+        dealerSeat = session.dealerSeat,
         players = players
             .sortedBy { it.seat }
             .map { PlayerScore(seat = it.seat, name = it.name, score = scores[it.seat]) }

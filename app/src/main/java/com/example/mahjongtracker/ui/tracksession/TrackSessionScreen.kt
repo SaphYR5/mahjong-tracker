@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -51,12 +52,14 @@ fun TrackSessionScreen(
     TrackSessionLayout(
         sessionName = uiState.sessionName,
         prevailingWind = uiState.prevailingWind,
+        dealerSeat = uiState.dealerSeat,
         players = uiState.players,
         onRecordClick = onRecordClick,
         onPlayerClick = onPlayerClick,
         onHistoryClick = onHistoryClick,
         onRenameConfirm = viewModel::renameSession,
         onWindSelect = viewModel::updatePrevailingWind,
+        onDealerSelect = viewModel::updateDealer,
         onResetConfirm = viewModel::resetSession,
         modifier = modifier
     )
@@ -66,12 +69,14 @@ fun TrackSessionScreen(
 fun TrackSessionLayout(
     sessionName: String,
     prevailingWind: Wind,
+    dealerSeat: Int,
     players: List<PlayerScore>,
     onRecordClick: () -> Unit,
     onPlayerClick: (seat: Int) -> Unit,
     onHistoryClick: () -> Unit,
     onRenameConfirm: (name: String) -> Unit,
     onWindSelect: (Wind) -> Unit,
+    onDealerSelect: (seat: Int) -> Unit,
     onResetConfirm: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -129,8 +134,10 @@ fun TrackSessionLayout(
                 PlayerCards(
                     players = players,
                     prevailingWind = prevailingWind,
+                    dealerSeat = dealerSeat,
                     onPlayerClick = onPlayerClick,
-                    onWindSelect = onWindSelect
+                    onWindSelect = onWindSelect,
+                    onDealerSelect = onDealerSelect
                 )
             }
             Spacer(Modifier.size(24.dp))
@@ -143,8 +150,10 @@ fun TrackSessionLayout(
 fun PlayerCards(
     players: List<PlayerScore>,
     prevailingWind: Wind,
+    dealerSeat: Int,
     onPlayerClick: (seat: Int) -> Unit,
     onWindSelect: (Wind) -> Unit,
+    onDealerSelect: (seat: Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -157,7 +166,9 @@ fun PlayerCards(
             PlayerCard(
                 name = players[0].name,
                 score = players[0].score,
-                onPlayerClick = { onPlayerClick(players[0].seat) }
+                isDealer = players[0].seat == dealerSeat,
+                onPlayerClick = { onPlayerClick(players[0].seat) },
+                onDealerClick = { onDealerSelect(players[0].seat) }
             )
         }
         Row(
@@ -167,7 +178,9 @@ fun PlayerCards(
             PlayerCard(
                 name = players[1].name,
                 score = players[1].score,
-                onPlayerClick = { onPlayerClick(players[1].seat) }
+                isDealer = players[1].seat == dealerSeat,
+                onPlayerClick = { onPlayerClick(players[1].seat) },
+                onDealerClick = { onDealerSelect(players[1].seat) }
             )
             Box(
                 contentAlignment = Alignment.Center,
@@ -179,18 +192,22 @@ fun PlayerCards(
                 )
             }
             PlayerCard(
-                name = players[2].name,
-                score = players[2].score,
-                onPlayerClick = { onPlayerClick(players[2].seat) }
+                name = players[3].name,
+                score = players[3].score,
+                isDealer = players[3].seat == dealerSeat,
+                onPlayerClick = { onPlayerClick(players[3].seat) },
+                onDealerClick = { onDealerSelect(players[3].seat) }
             )
         }
         Row(
             modifier = Modifier.align(Alignment.CenterHorizontally)
         ) {
             PlayerCard(
-                name = players[3].name,
-                score = players[3].score,
-                onPlayerClick = { onPlayerClick(players[3].seat) }
+                name = players[2].name,
+                score = players[2].score,
+                isDealer = players[2].seat == dealerSeat,
+                onPlayerClick = { onPlayerClick(players[2].seat) },
+                onDealerClick = { onDealerSelect(players[2].seat) }
             )
         }
     }
@@ -200,7 +217,9 @@ fun PlayerCards(
 fun PlayerCard(
     name: String,
     score: Int,
+    isDealer: Boolean,
     onPlayerClick: () -> Unit,
+    onDealerClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -208,7 +227,7 @@ fun PlayerCard(
         modifier = modifier
     ) {
         Column(
-            modifier = Modifier.padding(8.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
@@ -217,10 +236,15 @@ fun PlayerCard(
             Icon(
                 painter = painterResource(R.drawable.ic_launcher_foreground),
                 contentDescription = null,
-                modifier = Modifier.size(72.dp)
+                modifier = Modifier.size(48.dp)
             )
             Text(
                 text = score.toString()
+            )
+            FilterChip(
+                selected = isDealer,
+                onClick = onDealerClick,
+                label = { Text("Dealer") }
             )
         }
     }
@@ -275,12 +299,14 @@ fun TrackSessionScreenPreview() {
         TrackSessionLayout(
             sessionName = "Session #1",
             prevailingWind = Wind.EAST,
+            dealerSeat = 0,
             players = List(4) { PlayerScore(seat = it, name = "Player ${it + 1}", score = 0) },
             onRecordClick = {},
             onPlayerClick = {},
             onHistoryClick = {},
             onRenameConfirm = {},
             onWindSelect = {},
+            onDealerSelect = {},
             onResetConfirm = {},
             modifier = Modifier
                 .fillMaxSize()
