@@ -1,9 +1,10 @@
-package com.example.mahjongtracker.data
+package com.example.mahjongtracker.data.hand
 
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.example.mahjongtracker.data.GameDatabase
 import com.example.mahjongtracker.scoring.WinType
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking

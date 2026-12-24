@@ -1,7 +1,7 @@
 package com.example.mahjongtracker.ui.ingame
 
-import com.example.mahjongtracker.data.Player
-import com.example.mahjongtracker.data.ScoreTotals
+import com.example.mahjongtracker.data.hand.ScoreTotals
+import com.example.mahjongtracker.data.player.Player
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

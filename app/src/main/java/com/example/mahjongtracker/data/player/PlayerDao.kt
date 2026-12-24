@@ -1,4 +1,4 @@
-package com.example.mahjongtracker.data
+package com.example.mahjongtracker.data.player
 
 import androidx.room.Dao
 import androidx.room.Query

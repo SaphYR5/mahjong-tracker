@@ -2,8 +2,8 @@ package com.example.mahjongtracker
 
 import android.content.Context
 import com.example.mahjongtracker.data.GameDatabase
-import com.example.mahjongtracker.data.HandDao
-import com.example.mahjongtracker.data.PlayerDao
+import com.example.mahjongtracker.data.hand.HandDao
+import com.example.mahjongtracker.data.player.PlayerDao
 
 // Holds the app's single database and its DAOs
 class AppContainer(context: Context) {

@@ -1,6 +1,6 @@
 package com.example.mahjongtracker.ui.ingame
 
-import com.example.mahjongtracker.data.Hand
+import com.example.mahjongtracker.data.hand.Hand
 import com.example.mahjongtracker.scoring.ScoreCalculator
 import com.example.mahjongtracker.scoring.WinType
 
