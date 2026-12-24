@@ -1,4 +1,4 @@
-package com.example.mahjongtracker.ui.ingame
+package com.example.mahjongtracker.ui.editplayer
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
