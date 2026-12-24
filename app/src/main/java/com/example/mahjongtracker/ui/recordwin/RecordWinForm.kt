@@ -1,4 +1,4 @@
-package com.example.mahjongtracker.ui.ingame
+package com.example.mahjongtracker.ui.recordwin
 
 import com.example.mahjongtracker.data.hand.Hand
 import com.example.mahjongtracker.scoring.ScoreCalculator

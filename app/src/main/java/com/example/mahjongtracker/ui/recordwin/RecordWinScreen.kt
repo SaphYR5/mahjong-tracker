@@ -1,4 +1,4 @@
-package com.example.mahjongtracker.ui.ingame
+package com.example.mahjongtracker.ui.recordwin
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box

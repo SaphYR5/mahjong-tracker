@@ -1,4 +1,4 @@
-package com.example.mahjongtracker.ui.ingame
+package com.example.mahjongtracker.ui.recordwin
 
 import com.example.mahjongtracker.scoring.WinType
 import org.junit.Assert.assertEquals

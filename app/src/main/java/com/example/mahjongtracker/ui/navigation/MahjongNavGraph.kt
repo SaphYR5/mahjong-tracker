@@ -13,8 +13,8 @@ import androidx.navigation.navArgument
 import com.example.mahjongtracker.ui.editplayer.EDIT_PLAYER_SEAT_ARG
 import com.example.mahjongtracker.ui.editplayer.EditPlayerScreen
 import com.example.mahjongtracker.ui.history.HistoryScreen
-import com.example.mahjongtracker.ui.ingame.RecordWinScreen
 import com.example.mahjongtracker.ui.ingame.TrackGameScreen
+import com.example.mahjongtracker.ui.recordwin.RecordWinScreen
 
 enum class MahjongScreen() {
     TrackGame,

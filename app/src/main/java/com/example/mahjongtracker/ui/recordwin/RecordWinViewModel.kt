@@ -1,4 +1,4 @@
-package com.example.mahjongtracker.ui.ingame
+package com.example.mahjongtracker.ui.recordwin
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf

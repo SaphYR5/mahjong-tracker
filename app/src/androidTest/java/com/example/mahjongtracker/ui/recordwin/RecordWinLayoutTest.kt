@@ -1,4 +1,4 @@
-package com.example.mahjongtracker.ui.ingame
+package com.example.mahjongtracker.ui.recordwin
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.getValue
