@@ -22,6 +22,7 @@ data class PlayerScore(
 )
 
 data class TrackSessionUiState(
+    val sessionName: String = "",
     val players: List<PlayerScore> = emptyList()
 )
 
@@ -36,16 +37,26 @@ class TrackSessionViewModel(
     private val sessionId = savedStateHandle.sessionId()
 
     val uiState: StateFlow<TrackSessionUiState> =
-        combine(playerDao.getPlayers(sessionId), handDao.getTotals(sessionId), ::toUiState)
-            .stateIn(
-                scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(5_000),
-                initialValue = TrackSessionUiState()
-            )
+        combine(
+            sessionDao.getName(sessionId),
+            playerDao.getPlayers(sessionId),
+            handDao.getTotals(sessionId),
+            ::toUiState
+        ).stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = TrackSessionUiState()
+        )
 
     init {
         viewModelScope.launch {
             sessionDao.updateLastAccessed(sessionId, clock())
+        }
+    }
+
+    fun renameSession(name: String) {
+        viewModelScope.launch {
+            sessionDao.renameSession(sessionId, name.trim())
         }
     }
 
@@ -57,9 +68,10 @@ class TrackSessionViewModel(
 }
 
 // Pairs each player with their total score
-fun toUiState(players: List<Player>, totals: ScoreTotals): TrackSessionUiState {
+fun toUiState(sessionName: String, players: List<Player>, totals: ScoreTotals): TrackSessionUiState {
     val scores = totals.asList()
     return TrackSessionUiState(
+        sessionName = sessionName,
         players = players
             .sortedBy { it.seat }
             .map { PlayerScore(seat = it.seat, name = it.name, score = scores[it.seat]) }

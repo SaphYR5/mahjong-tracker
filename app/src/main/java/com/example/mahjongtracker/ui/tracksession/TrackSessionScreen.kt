@@ -4,13 +4,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -28,6 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mahjongtracker.R
 import com.example.mahjongtracker.ui.AppViewModelProvider
+import com.example.mahjongtracker.ui.common.SessionNameDialog
 import com.example.mahjongtracker.ui.theme.MahjongTrackerTheme
 
 @Composable
@@ -41,10 +46,12 @@ fun TrackSessionScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     TrackSessionLayout(
+        sessionName = uiState.sessionName,
         players = uiState.players,
         onRecordClick = onRecordClick,
         onPlayerClick = onPlayerClick,
         onHistoryClick = onHistoryClick,
+        onRenameConfirm = viewModel::renameSession,
         onResetConfirm = viewModel::resetScores,
         modifier = modifier
     )
@@ -52,14 +59,30 @@ fun TrackSessionScreen(
 
 @Composable
 fun TrackSessionLayout(
+    sessionName: String,
     players: List<PlayerScore>,
     onRecordClick: () -> Unit,
     onPlayerClick: (seat: Int) -> Unit,
     onHistoryClick: () -> Unit,
+    onRenameConfirm: (name: String) -> Unit,
     onResetConfirm: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var showRenameDialog by rememberSaveable { mutableStateOf(false) }
     var showResetDialog by rememberSaveable { mutableStateOf(false) }
+
+    if (showRenameDialog) {
+        SessionNameDialog(
+            title = "Rename session",
+            confirmText = "Rename",
+            onConfirm = { name ->
+                showRenameDialog = false
+                onRenameConfirm(name)
+            },
+            onDismiss = { showRenameDialog = false },
+            initialName = sessionName
+        )
+    }
 
     if (showResetDialog) {
         ResetScoresDialog(
@@ -72,27 +95,38 @@ fun TrackSessionLayout(
     }
 
     Column(
-        verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier
+        modifier = modifier.windowInsetsPadding(WindowInsets.safeDrawing)
     ) {
-        Row(
-            modifier = Modifier.padding(8.dp)
-        ) {
-            TextButton(onClick = onHistoryClick) {
-                Text("History")
-            }
-            Spacer(modifier = Modifier.weight(1f))
-            ResetButton(onClick = { showResetDialog = true })
-        }
-        if (players.size == 4) {
-            PlayerCards(
-                players = players,
-                onPlayerClick = onPlayerClick
+        TextButton(onClick = { showRenameDialog = true }) {
+            Text(
+                text = sessionName,
+                style = MaterialTheme.typography.headlineMedium
             )
         }
-        Spacer(Modifier.size(100.dp))
-        RecordButton(onClick = onRecordClick)
+        Column(
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.weight(1f)
+        ) {
+            Row(
+                modifier = Modifier.padding(8.dp)
+            ) {
+                TextButton(onClick = onHistoryClick) {
+                    Text("History")
+                }
+                Spacer(modifier = Modifier.weight(1f))
+                ResetButton(onClick = { showResetDialog = true })
+            }
+            if (players.size == 4) {
+                PlayerCards(
+                    players = players,
+                    onPlayerClick = onPlayerClick
+                )
+            }
+            Spacer(Modifier.size(24.dp))
+            RecordButton(onClick = onRecordClick)
+        }
     }
 }
 
@@ -218,10 +252,12 @@ fun ResetScoresDialog(
 fun TrackSessionScreenPreview() {
     MahjongTrackerTheme {
         TrackSessionLayout(
+            sessionName = "Session #1",
             players = List(4) { PlayerScore(seat = it, name = "Player ${it + 1}", score = 0) },
             onRecordClick = {},
             onPlayerClick = {},
             onHistoryClick = {},
+            onRenameConfirm = {},
             onResetConfirm = {},
             modifier = Modifier
                 .fillMaxSize()

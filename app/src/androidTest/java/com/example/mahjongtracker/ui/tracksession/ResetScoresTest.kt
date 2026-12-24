@@ -23,10 +23,12 @@ class ResetScoresTest {
     fun showScorePage() {
         composeTestRule.setContent {
             TrackSessionLayout(
+                sessionName = "Session #1",
                 players = List(4) { PlayerScore(seat = it, name = "Player ${it + 1}", score = 0) },
                 onRecordClick = {},
                 onPlayerClick = {},
                 onHistoryClick = {},
+                onRenameConfirm = {},
                 onResetConfirm = { resetCount++ }
             )
         }
