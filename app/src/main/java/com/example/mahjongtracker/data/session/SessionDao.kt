@@ -28,6 +28,23 @@ interface SessionDao {
     @Query("UPDATE sessions SET lastAccessed = :lastAccessed WHERE sessionId = :sessionId")
     suspend fun updateLastAccessed(sessionId: Int, lastAccessed: Long)
 
+    @Query("DELETE FROM sessions WHERE sessionId = :sessionId")
+    suspend fun deleteSessionRow(sessionId: Int)
+
+    @Query("DELETE FROM players WHERE sessionId = :sessionId")
+    suspend fun deletePlayers(sessionId: Int)
+
+    @Query("DELETE FROM hands WHERE sessionId = :sessionId")
+    suspend fun deleteHands(sessionId: Int)
+
+    // Deletes a session with its players and hands
+    @Transaction
+    suspend fun deleteSession(sessionId: Int) {
+        deleteHands(sessionId)
+        deletePlayers(sessionId)
+        deleteSessionRow(sessionId)
+    }
+
     // A blank name becomes "Session #n"
     suspend fun renameSession(sessionId: Int, name: String) {
         updateName(sessionId, name.ifBlank { "Session #$sessionId" })
