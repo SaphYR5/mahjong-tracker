@@ -56,4 +56,18 @@ class SessionDaoTest {
         sessionDao.updateLastAccessed(first, 3L)
         assertEquals(listOf("First", "Second"), names())
     }
+
+    @Test
+    fun renameSession_changesName() = runBlocking {
+        val sessionId = sessionDao.createSession("Christmas", 1L)
+        sessionDao.renameSession(sessionId, "New Year")
+        assertEquals("New Year", sessionDao.getName(sessionId).first())
+    }
+
+    @Test
+    fun renameSession_blankName_usesSessionNumber() = runBlocking {
+        val sessionId = sessionDao.createSession("Christmas", 1L)
+        sessionDao.renameSession(sessionId, "")
+        assertEquals("Session #1", sessionDao.getName(sessionId).first())
+    }
 }
