@@ -1,4 +1,4 @@
-package com.example.mahjongtracker.ui.ingame
+package com.example.mahjongtracker.ui.trackgame
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
