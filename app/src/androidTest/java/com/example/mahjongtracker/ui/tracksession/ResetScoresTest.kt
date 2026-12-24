@@ -1,4 +1,4 @@
-package com.example.mahjongtracker.ui.trackgame
+package com.example.mahjongtracker.ui.tracksession
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -22,11 +22,13 @@ class ResetScoresTest {
     @Before
     fun showScorePage() {
         composeTestRule.setContent {
-            TrackGameLayout(
+            TrackSessionLayout(
+                sessionName = "Session #1",
                 players = List(4) { PlayerScore(seat = it, name = "Player ${it + 1}", score = 0) },
                 onRecordClick = {},
                 onPlayerClick = {},
                 onHistoryClick = {},
+                onRenameConfirm = {},
                 onResetConfirm = { resetCount++ }
             )
         }

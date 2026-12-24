@@ -1,4 +1,4 @@
-package com.example.mahjongtracker.ui.trackgame
+package com.example.mahjongtracker.ui.tracksession
 
 import com.example.mahjongtracker.data.hand.ScoreTotals
 import com.example.mahjongtracker.data.player.Player
@@ -6,12 +6,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class TrackGameViewModelTest {
+class TrackSessionViewModelTest {
 
     @Test
     fun toUiState_pairsEachPlayerWithTheirScore() {
-        val players = listOf(Player(0, "A"), Player(1, "B"), Player(2, "C"), Player(3, "D"))
-        val state = toUiState(players, ScoreTotals(16, -16, 384, -384))
+        val players = listOf(Player(1, 0, "A"), Player(1, 1, "B"), Player(1, 2, "C"), Player(1, 3, "D"))
+        val state = toUiState("Christmas", players, ScoreTotals(16, -16, 384, -384))
+        assertEquals("Christmas", state.sessionName)
         assertEquals(
             listOf(
                 PlayerScore(0, "A", 16),
@@ -25,15 +26,15 @@ class TrackGameViewModelTest {
 
     @Test
     fun toUiState_sortsPlayersBySeat() {
-        val players = listOf(Player(2, "C"), Player(0, "A"), Player(3, "D"), Player(1, "B"))
-        val state = toUiState(players, ScoreTotals(1, 2, 3, 4))
+        val players = listOf(Player(1, 2, "C"), Player(1, 0, "A"), Player(1, 3, "D"), Player(1, 1, "B"))
+        val state = toUiState("Christmas", players, ScoreTotals(1, 2, 3, 4))
         assertEquals(listOf(0, 1, 2, 3), state.players.map { it.seat })
         assertEquals(listOf(1, 2, 3, 4), state.players.map { it.score })
     }
 
     @Test
     fun toUiState_noPlayersYet_isEmpty() {
-        val state = toUiState(emptyList(), ScoreTotals(0, 0, 0, 0))
+        val state = toUiState("Christmas", emptyList(), ScoreTotals(0, 0, 0, 0))
         assertTrue(state.players.isEmpty())
     }
 }

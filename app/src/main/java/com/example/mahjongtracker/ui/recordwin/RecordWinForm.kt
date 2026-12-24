@@ -22,8 +22,8 @@ data class RecordWinForm(
     fun preview(): List<Int>? =
         if (isValid()) ScoreCalculator.calculate(type, winner, loser, faan) else null
 
-    fun toHand(timestamp: Long): Hand {
+    fun toHand(sessionId: Int, timestamp: Long): Hand {
         check(isValid()) { "form is not complete" }
-        return Hand.record(type, winner, loser, faan, timestamp)
+        return Hand.record(sessionId, type, winner, loser, faan, timestamp)
     }
 }

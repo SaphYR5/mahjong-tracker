@@ -1,6 +1,6 @@
 package com.example.mahjongtracker.data.hand
 
-// Each seat's total score, summed from every hand
+// Each seat's total score, summed from every hand in a session
 data class ScoreTotals(
     val seat0: Int,
     val seat1: Int,

@@ -7,6 +7,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.mahjongtracker.data.player.PlayerDao
+import com.example.mahjongtracker.ui.navigation.sessionId
 import kotlinx.coroutines.launch
 
 class EditPlayerViewModel(
@@ -14,6 +15,7 @@ class EditPlayerViewModel(
     private val playerDao: PlayerDao
 ) : ViewModel() {
 
+    private val sessionId = savedStateHandle.sessionId()
     val seat: Int = checkNotNull(savedStateHandle[EDIT_PLAYER_SEAT_ARG])
 
     var name by mutableStateOf("")
@@ -21,7 +23,7 @@ class EditPlayerViewModel(
 
     init {
         viewModelScope.launch {
-            name = playerDao.getPlayer(seat)?.name ?: ""
+            name = playerDao.getPlayer(sessionId, seat)?.name ?: ""
         }
     }
 
@@ -30,7 +32,7 @@ class EditPlayerViewModel(
     }
 
     suspend fun save() {
-        playerDao.updateName(seat, name.trim())
+        playerDao.updateName(sessionId, seat, name.trim())
     }
 }
 
