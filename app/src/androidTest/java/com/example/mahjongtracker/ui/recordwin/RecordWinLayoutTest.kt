@@ -33,6 +33,7 @@ class RecordWinLayoutTest {
                 playerNames = listOf("A", "B", "C", "D"),
                 onFormChange = { form = it },
                 onConfirmClick = {},
+                onCalculateFaanClick = {},
                 modifier = Modifier.fillMaxSize()
             )
         }
@@ -68,12 +69,14 @@ class RecordWinLayoutTest {
         val titleTop = text("Record Win").top()
         val typeTop = row("Type").top()
         val confirmTop = text("Confirm").top()
+        val calculateTop = text("Calculate faan").top()
 
         for (type in WinType.entries) {
             changeType(type)
             assertEquals(titleTop, text("Record Win").top())
             assertEquals(typeTop, row("Type").top())
             assertEquals(confirmTop, text("Confirm").top())
+            assertEquals(calculateTop, text("Calculate faan").top())
         }
     }
 

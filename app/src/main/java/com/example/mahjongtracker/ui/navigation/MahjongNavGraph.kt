@@ -14,6 +14,7 @@ import androidx.navigation.navArgument
 import com.example.mahjongtracker.ui.common.PageWithTopBar
 import com.example.mahjongtracker.ui.editplayer.EDIT_PLAYER_SEAT_ARG
 import com.example.mahjongtracker.ui.editplayer.EditPlayerScreen
+import com.example.mahjongtracker.ui.faancalculator.FaanCalculatorScreen
 import com.example.mahjongtracker.ui.history.HistoryScreen
 import com.example.mahjongtracker.ui.home.HomeScreen
 import com.example.mahjongtracker.ui.recordwin.RecordWinScreen
@@ -27,11 +28,13 @@ enum class MahjongScreen() {
     Sessions,
     TrackSession,
     RecordWin,
+    FaanCalculator,
     EditPlayer,
     History,
 }
 
 private val trackSessionRoute = "${MahjongScreen.TrackSession.name}/{$SESSION_ID_ARG}"
+private val recordWinRoute = "${MahjongScreen.RecordWin.name}/{$SESSION_ID_ARG}"
 
 private val sessionIdArg = navArgument(SESSION_ID_ARG) { type = NavType.IntType }
 
@@ -45,6 +48,7 @@ fun MahjongNavHost(
     val backToHome: () -> Unit = { navController.popBackStack(MahjongScreen.Home.name, inclusive = false) }
     val backToSessions: () -> Unit = { navController.popBackStack(MahjongScreen.Sessions.name, inclusive = false) }
     val backToSession: () -> Unit = { navController.popBackStack(trackSessionRoute, inclusive = false) }
+    val backToRecordWin: () -> Unit = { navController.popBackStack(recordWinRoute, inclusive = false) }
 
     NavHost(
         navController = navController,
@@ -101,12 +105,28 @@ fun MahjongNavHost(
             }
         }
         composable(
-            route = "${MahjongScreen.RecordWin.name}/{$SESSION_ID_ARG}",
+            route = recordWinRoute,
             arguments = listOf(sessionIdArg)
-        ) {
+        ) { entry ->
+            val sessionId = entry.sessionId()
             PageWithTopBar(onBackClick = backToSession) {
                 RecordWinScreen(
                     onSaved = backToSession,
+                    onCalculateFaanClick = {
+                        navController.navigate("${MahjongScreen.FaanCalculator.name}/$sessionId")
+                    },
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(8.dp)
+                )
+            }
+        }
+        composable(
+            route = "${MahjongScreen.FaanCalculator.name}/{$SESSION_ID_ARG}",
+            arguments = listOf(sessionIdArg)
+        ) {
+            PageWithTopBar(onBackClick = backToRecordWin) {
+                FaanCalculatorScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(8.dp)
