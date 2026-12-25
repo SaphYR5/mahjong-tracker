@@ -21,6 +21,7 @@ import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -46,6 +47,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun RecordWinScreen(
     onSaved: () -> Unit,
+    onCalculateFaanClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RecordWinViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
@@ -66,6 +68,7 @@ fun RecordWinScreen(
                 }
             }
         },
+        onCalculateFaanClick = onCalculateFaanClick,
         modifier = modifier
     )
 }
@@ -81,6 +84,7 @@ fun RecordWinLayout(
     playerNames: List<String>,
     onFormChange: (RecordWinForm) -> Unit,
     onConfirmClick: () -> Unit,
+    onCalculateFaanClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val seats = (0 until ScoreCalculator.PLAYER_COUNT).toList()
@@ -153,6 +157,9 @@ fun RecordWinLayout(
             onClick = onConfirmClick,
             modifier = Modifier.fillMaxWidth()
         )
+        TextButton(onClick = onCalculateFaanClick) {
+            Text("Calculate faan")
+        }
     }
 }
 
@@ -245,6 +252,7 @@ fun RecordWinScreenPreview() {
             playerNames = listOf("Player 1", "Player 2", "Player 3", "Player 4"),
             onFormChange = {},
             onConfirmClick = {},
+            onCalculateFaanClick = {},
             modifier = Modifier
                 .fillMaxSize()
                 .padding(8.dp)
